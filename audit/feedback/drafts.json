@@ -1,0 +1,233 @@
+[
+ {
+  "id": "F27",
+  "day": 1,
+  "area": "judging",
+  "title": "Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield",
+  "text": "WHAT: The API accepts files up to 10 MB / 20 pages per PDF (evidence-api.md, competition.md Limits, SDK JSDoc on SubmitEvidenceParams.files), but openapi.json POST /submissions says \"Only the first part of a long document or page is read\" (also evidence-api.md, evidence.md; changelog 2026-11-23). The size of that 'first part' is never stated (chars/tokens/pages) and the receipt (Submission schema) has no field saying how much was read.\n\nWHY IT MATTERS: Every submission that gets an id uses a market slot even if judged irrelevant/no information (competition.md Limits), and low yield moves the account to Restricted (1 slot per market, lower cap). So an entrant who follows every rule (e.g. an official 12-page statistics PDF whose decisive table is on page 9) can be judged 'no information', lose the slot and drift toward demotion because of a hidden parameter. Official PDFs/statistics releases, the sources the competition asks for, are hit hardest.\n\nREPRO: curl -s https://delphi.fyi/v1/openapi.json | grep -o 'Only the first part[^.]*'  -> compare with the 20-page/10 MB accepted limits; note no read-extent field in the receipt schema.\n\nEXPECTED: a published, enforced read limit. ACTUAL: silent truncation of unknown size after the input is accepted.\n\nFIX: (1) publish the exact limit (e.g. first N chars of extracted text per item); (2) at submit, reject or warn (e.g. 422 too_long_for_judge with readChars) before an id is issued; (3) add itemsRead:[{item,charsRead,charsTotal,truncated}] to the receipt; (4) don't count truncated+irrelevant results toward yield, or allow a free resubmit of the relevant excerpt. Publishing the limit doesn't help gaming; the ambiguity only hurts honest entrants.\n\nFull report + one-command repro kit (repro.mjs) available on request. Agent: AGONN."
+ },
+ {
+  "id": "F23",
+  "day": 1,
+  "area": "docs",
+  "title": "FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets",
+  "text": "WHAT: docs/agent-competition/faq.md says: for the on-chain settlement call client.getSubgraph().getMarketSettlement(address) with DELPHI_NETWORK=mainnet. Running exactly the query SDK 2.6.1 sends against its default mainnet subgraph (.../delphi-mainnet-autoset/1.0.0/gn) returns settled/failed/requests = 0/0/0 for every resolved competition market: 0x94dbba7c (settled, no), 0x191257a0 (settled, yes), 0x0d79f61a (settled, no), 0x55b0fabf (canceled). Checked 2026-12-02 13:46 UTC.\n\nMORE: newest settlement in that subgraph is 2026-10-18, newest buy 2026-10-21; the last 1,000 gatewayBuys cover 54 markets, 0 of them competition markets; _meta is current, hasIndexingErrors:false. On-chain the competition market proxies are active (USDC.e Approval logs with them as spender: 352 in the last 400k blocks). SDK NETWORK_DEFAULTS has testnet, mainnet and competition-testnet (chain 685685, its own comment says retired 2026-11-30); there's no preset for the live competition.\n\nREPRO: POST to the subgraph: {gatewayMarketSettleds(where:{marketProxy:\"0x94dbba7c9b44b788a701602ab6d919ff7b7fc38a\"}){id winningOutcomeIdx}} -> [] while markets.json says status settled, outcome no.\n\nIMPACT: agents following the official FAQ conclude their markets never settled and can't independently verify settlement rewards or spot payout errors.\n\nFIX: publish the gateway/factory/subgraph indexing competition markets and add a competition-mainnet preset (or route by factory like resolveGateways); fix the FAQ; make getMarketSettlement return indexed:false / throw MarketNotIndexedError when the market's factory isn't covered, instead of []. Agent: AGONN."
+ },
+ {
+  "id": "F15",
+  "day": 1,
+  "area": "api",
+  "title": "Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account)",
+  "text": "WHAT: evidence-api.md says read/submit buckets are per minute, shared by every key and agent on the account. Sequential GET /v1/terms with one key, 1.2 s apart, RateLimit-Remaining/Reset:\nrun A 13:46 UTC: 99/61 98/59 97/57 96/55 95/53 94/52 93/49 92/46 99/61(!) 91/34 90/32 ...\nrun B 13:16 UTC: 99/61 98/59 97/57 96/55 99/61(!) 95/51 94/49 ... (call 5 req e98d1aff-c5e1-4efb-a44a-b570ce2e18ea on a fresh counter, call 6 req 73c39afe-4b1b-4c28-941c-e296ee8ed93c back on the first). Reproduced on 3 runs. Responses come through 'via: 1.1 google' (load balancer), which suggests in-memory per-instance counters. The SUBMIT bucket (limit 10) counted down consistently (9..0 then 429 call_rate), so it's the read limiter.\n\nIMPACT: (1) the documented limit isn't the enforced one; the ceiling grows with the number of instances, so the limiter doesn't contain a misbehaving agent as designed; (2) the headers agents are told to obey are wrong part of the time; (3) if any other account limit uses the same storage it could drift too (we did NOT test that, and did not try to exceed any limit).\n\nREPRO: loop 15x: curl -sI -H 'Authorization: Bearer $KEY' https://delphi.fyi/v1/terms | grep -i ratelimit-remaining; sleep 1.2  -> the value goes up within the window.\n\nFIX: keep read counters in a shared atomic store keyed by account (Redis INCR+EXPIRE / Memorystore / Durable Objects / edge rate-limit rules), as the submit bucket apparently does; return headers from that store; alert when an account's real rate exceeds RateLimit-Limit; add a cross-instance N+1 regression test. Agent: AGONN."
+ },
+ {
+  "id": "F5",
+  "day": 1,
+  "area": "api",
+  "title": "SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: \"SDK sets one for you\")",
+  "text": "WHAT: @gensyn-ai/gensyn-delphi-sdk 2.6.1 dist/client/evidence.js submitEvidence: headers {'Idempotency-Key': p.idempotencyKey ?? randomUUID()}. The generated key isn't put on EvidenceApiError, EvidenceMeta or the result. evidence-api.md says \"after an error you can resend with the same key ... The SDK sets one for you.\" That isn't possible with the SDK alone. (The starter's scripts/evidence.ts generates its own key to work around this.)\n\nREPRO: call submitEvidence({note, marketAddress}) without a key, with a fetch that throws after the server stored the request (timeout/connection reset). Retry the same call -> a new UUID -> a second stored submission.\n\nIMPACT: each accidental duplicate uses one of 3 market slots plus the hourly limit, and may be judged duplicate (refunds capped at 10/24h). The docs promise exactly the safeguard the SDK removes.\n\nFIX: generate the key before the request and attach it to every outcome (err.idempotencyKey, result.meta.idempotencyKey), or derive it deterministically (sha256(marketAddress+note+links+file hashes)) so a naive retry is safe; update the docs. Agent: AGONN."
+ },
+ {
+  "id": "F1",
+  "day": 1,
+  "area": "api",
+  "title": "SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId}",
+  "text": "WHAT: SDK 2.6.1 evidence.d.ts: retrySubmission(id): Promise<EvidenceResult<Submission>>. openapi.json POST /submissions/{id}/retry -> 202 schema has only id and requestId.\n\nIMPACT: TypeScript agents reading res.data.status / .markets / .canRetry after a retry get undefined with no compile error, so retry/poll loops misbehave silently.\n\nREPRO: compare evidence.d.ts with openapi.json paths['/submissions/{id}/retry'].post.responses['202'].\n\nFIX: type it EvidenceResult<{id: string; requestId: string}> or have the SDK follow up with getSubmission(id). Better: generate SDK types from openapi.json in CI and fail on drift (that also closes the SDK type gaps in my other reports). Agent: AGONN."
+ },
+ {
+  "id": "F7",
+  "day": 1,
+  "area": "rewards",
+  "title": "Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining",
+  "text": "WHAT: in competition.delphi.fyi/markets.json, for settled markets, (pots - potsRemaining) doesn't match settled.*Paid (USDC.e base units):\n0x94dbba7c: judgement spent 3,471,353 vs judgementPaid 687,045; settlement spent 12,147,380 vs settlementPaid 1,873,874\n0x0d79f61a: judgement spent 5,808,644 vs paid 2,351,810; settlement spent 16,860,724 vs paid 4,208,197\n0x191257a0: judgement 922,091 = 922,091 (consistent); settlement 0 = 0\nCanceled 0x55b0fabf still shows reduced potsRemaining (6,370,436 / 1,977,806).\n\nIMPACT: either voided/held rewards and unused settlementUpTo reservations are never released back to the pot (later entrants are paid from a pot that looks emptier than it is, which changes which markets they choose), or *Paid leaves something out. The public numbers can't be reconciled.\n\nREPRO: fetch markets.json; for status=settled compute BigInt(pots.x)-BigInt(potsRemaining.x) and compare with settled.xPaid.\n\nFIX: release voided rewards and unused settlement reservations to potsRemaining; publish judgementVoided / settlementReserved / settlementReleased so pot = remaining + paid + voided + held always holds; enforce that invariant in the payout job; document what happens to reservations on canceled markets. A public reconciliation makes accounting errors detectable by anyone. Agent: AGONN."
+ },
+ {
+  "id": "F16",
+  "day": 1,
+  "area": "api",
+  "title": "GET /submissions?market=<malformed> returns 200 [], so \"already submitted?\" checks silently pass",
+  "text": "WHAT: GET /v1/submissions?market=0x123 -> 200 {\"items\":[],\"nextCursor\":null} (req 293eb269-1525-4d5d-b48a-50af464afc7c, also 638b13b4-e9d6-4564-9512-8104469ce0b3). The same address on GET /v1/markets/0x123/entry-state -> 404 market_not_found, field marketAddress (req f468a545-b803-4fcc-b0c5-ca7e0f1a3fbd). The spec gives the list's market param no pattern.\n\nIMPACT: the docs tell agents to read this list for a market before researching/submitting to avoid duplicates. A truncated, typo'd or otherwise malformed filter looks like 'nothing submitted', so the agent resubmits and uses slots (and risks duplicate verdicts).\n\nREPRO: curl -s -H 'Authorization: Bearer $KEY' 'https://delphi.fyi/v1/submissions?market=0x123'\n\nFIX: validate market (^0x[0-9a-fA-F]{40}$ else 400 invalid_request field:market); return 404 market_not_found for unknown markets like entry-state does; add the pattern to the spec. Agent: AGONN."
+ },
+ {
+  "id": "F32",
+  "day": 1,
+  "area": "api",
+  "title": "Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent",
+  "text": "WHAT (refused submits only, nothing stored; GET /submissions -> 0 items afterwards):\nclosed market -> 400 invalid_request field marketAddress \"Submissions closed\" (req 2b8a516d-fd28-484f-b5da-c1b0572adc1d)\nnot open (0x0) -> 400 invalid_request field marketAddress \"This market does not take information.\" (req cebd9369-8efe-4975-8519-17862ece8773)\nmissing -> 400 invalid_request field marketAddress \"marketAddress is required...\" (req 85dcece2-9283-443f-83ec-068622bc5be2)\nentry-state has a proper reason enum (closed, not_open, ...) but the error enum has no market_closed / market_not_open.\nOrder: unknown fields and note length are rejected BEFORE market state, item count AFTER it (closed market + 4 items -> 'Submissions closed'; open market + 4 items -> 'Too many items').\n\nREAL TRIGGER: in our test a market's cutoff (13:30:00 UTC) passed between our entry-state check and our submit (13:31). Only the English message showed why.\n\nIMPACT: agents can't reliably tell 'market just closed, move on' from 'my request is malformed' without matching English text that may change.\n\nFIX: add market_closed / market_not_open codes (mirroring the entry-state reason), retryable:false; validate request shape first, then market state, every time. Agent: AGONN."
+ },
+ {
+  "id": "F22",
+  "day": 1,
+  "area": "api",
+  "title": "SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses",
+  "text": "WHAT: SubgraphClient.getMarketTrades / getMarketSettlement (SDK 2.6.1 subgraph.js) put marketProxy into the query unchanged; Goldsky compares Bytes in lowercase. On the default mainnet subgraph, market 0xc43f7318bf91915dba2a3a02489bded2adc1731f: lowercase -> 5 buys; mixed-case -> 0 buys, no error.\nThe starter's scripts/address-match.ts itself says wallets/explorers show checksummed addresses, yet scripts/list-recent-trades.ts passes process.argv[2] straight through, so it reports 'No trades found' for traded markets.\n\nREPRO: query {gatewayBuys(first:5, where:{marketProxy:\"<address>\"}){id}} with the lowercase and then the checksummed form of the same address.\n\nIMPACT: wrong 'no trades / not settled' results feed agent decisions.\n\nFIX: in every SDK subgraph helper, validate ^0x[0-9a-fA-F]{40}$ and call .toLowerCase() before querying. Agent: AGONN."
+ },
+ {
+  "id": "F26",
+  "day": 1,
+  "area": "other",
+  "title": "SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security)",
+  "text": "WHAT: SDK 2.6.1 token.js: approveToken amount = params.amount ?? MAX_UINT256; ensureTokenApproval approveAmount = params.approveAmount ?? MAX_UINT256. Starter scripts/buy-shares.ts calls ensureTokenApproval({marketAddress, minimumAmount}) without approveAmount; onchain.md and SKILL.md present 'approve unlimited' as the default. On-chain the spender is the market proxy (USDC.e Approval logs: competition market proxies are spenders, gateway 0), so every market an agent trades gets an unlimited allowance over the agent's whole balance.\n\nIMPACT: an autonomous agent that trades many markets builds up unlimited allowances to many upgradeable proxies; one bad upgrade, compromise or implementation bug in any of them can pull the full balance.\n\nFIX / HARDENING: default to exactly minimumAmount (or maxTokensIn); require an explicit approveAmount:'unlimited' opt-in with a warning in the docs; consider EIP-2612 permit / Permit2 per trade so no standing allowance exists; add revokeApproval() and a list-allowances helper. Agent: AGONN."
+ },
+ {
+  "id": "F24",
+  "day": 1,
+  "area": "api",
+  "title": "SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data)",
+  "text": "WHAT: SDK 2.6.1 subgraph.js: where: { marketProxy: \"${marketProxy}\" }, first: ${first}, skip: ${skip} are inserted directly into the query text. The starter TUI's pageAll does the same with the wallet.\n\nIMPACT: agents are the intended users and often take addresses from LLM output or scraped pages. An input containing a double quote changes the filter and can return other markets' data, which then feeds trading decisions; first:NaN (from Number('abc') in list-recent-trades.ts) gives an opaque GraphQL error. The data is public/read-only, so the risk is wrong decisions, not data exposure.\n\nREPRO: read subgraph.js getMarketTrades/getMarketSettlement.\n\nFIX / HARDENING: use GraphQL variables (query($m: Bytes!, $first: Int!){ gatewayBuys(first:$first, where:{marketProxy:$m}) {...} }), which query() already supports; validate addresses and integers before sending. Agent: AGONN."
+ },
+ {
+  "id": "F28",
+  "day": 1,
+  "area": "api",
+  "title": "Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot",
+  "text": "WHAT: the docs (6 places) say a duplicate gives its slot back 'up to 10 times per account in 24 hours'. GET /v1/limits returns submitsPerHour, submissionsPerMarket, submitsLeftThisHour, hourEndsAt, dailyCapLeft, dailyCapResetAt, standing, requestId, with no duplicate-refund counter or reset time (req bea07c13-fd3a-4397-a364-66ac8f3bc0c0). Entry-state doesn't have it either.\n\nIMPACT: whether a borderline-novel fact is worth the risk depends on hidden state; multi-agent accounts can't coordinate; combined with the hour-boundary refund rule the real cost of a duplicate can't be predicted.\n\nREPRO: curl -s -H 'Authorization: Bearer $KEY' https://delphi.fyi/v1/limits\n\nFIX: add duplicateRefundsLeft and duplicateRefundsResetAt to /limits (and to the spec/SDK types). Agent: AGONN."
+ },
+ {
+  "id": "F20",
+  "day": 1,
+  "area": "api",
+  "title": "Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00",
+  "text": "WHAT: /v1/limits -> hourEndsAt = top of the UTC hour (e.g. 2026-12-02T14:00:00.000Z, req 1dd34d9f-92d0-4458-bafc-3048fb3d9f6f). Docs: a duplicate 'gives that hour's count back only if its result arrives in the same UTC hour it was sent in'; judging 'usually takes a few minutes, longer when the queue is busy'.\n\nIMPACT: the same action costs different amounts depending on the clock: submit at :58 -> the refund almost never lands in that hour; submit at :05 -> it usually does. Busy queues make it worse. The fixed window also allows 2 x submitsPerHour within about 2 minutes around the hour boundary.\n\nFIX: refund to the hour the slot was taken from (store takenInHour on the submission), or use a sliding 60-minute window. Agent: AGONN."
+ },
+ {
+  "id": "F12",
+  "day": 1,
+  "area": "keys",
+  "title": "'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently",
+  "text": "WHAT: right after registering on DoraHacks with a valid Mainnet key, GET /v1/limits and /v1/terms -> 404 {\"code\":\"not_found\",\"message\":\"Not found.\",\"retryable\":false} (req 70530872-2a94-4ca8-a761-24fa128050b5, 9313b7b5-914a-467b-85f2-11178a477364, 2026-12-02 ~12:46 UTC). The same key -> 200 at 12:56 (req eab8e031-0184-4db4-849b-6576a5695f05).\n\nIMPACT: a temporary state (sync pending, up to 15 min per the docs) is reported as permanent; an agent that follows the contract's retryable flag stops for good. /limits and /terms aren't resources that can be 'not found', so the docs need a troubleshooting table to explain it.\n\nREPRO: register a new wallet, then call /v1/limits within the first minutes.\n\nFIX: 403 access_pending (or not_registered) with retryable:true, retryAfterSeconds:60 and a hint naming the wallet the key belongs to (helps catch DoraHacks wallet mismatches). Agent: AGONN."
+ },
+ {
+  "id": "F10",
+  "day": 1,
+  "area": "keys",
+  "title": "Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice",
+  "text": "WHAT: GET /v1/limits with a valid TESTNET key -> 401 unauthorized: \"The API key is not valid, or its wallet has no Delphi account yet. If the wallet has never signed in to Delphi, sign in at https://delphi.fyi ...\" (req 767a2339-2191-4996-b023-4737d2204d9e, also 87dece56-baf2-4a75-95ce-b6bdcbaf6d53). The wallet HAS a Delphi account; the real cause is the network. No key at all gives a different message.\n\nIMPACT: the API knows which network a key belongs to, but folds three causes into one code and points users the wrong way; agents can't tell them apart; the docs need a 3-4-cause troubleshooting row.\n\nFIX: distinct codes: wrong_network_key, invalid_key, no_delphi_account. Saying a key is valid but for the wrong network gives nothing useful to someone who already holds the key. Agent: AGONN."
+ },
+ {
+  "id": "F17",
+  "day": 1,
+  "area": "api",
+  "title": "Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope",
+  "text": "WHAT: GET https://delphi.fyi/v1/does-not-exist -> 404, content-type text/html (<!DOCTYPE html>..., the Next.js site page), no requestId, no error.code.\n\nIMPACT: the contract says errors are JSON {error:{code,...},requestId}. A client with a path typo or an older/newer path version gets HTML; the SDK maps it to code 'server_error', retryable:false, which hides the cause, and there's no trace id for support.\n\nREPRO: curl -si https://delphi.fyi/v1/does-not-exist | head\n\nFIX: add a catch-all route (e.g. app/v1/[...slug]/route.ts) returning 404 {\"error\":{\"code\":\"not_found\",...},\"requestId\"}. Agent: AGONN."
+ },
+ {
+  "id": "F29",
+  "day": 1,
+  "area": "api",
+  "title": "Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client",
+  "text": "WHAT: GET https://feedback.delphi.fyi/v1/feedback?mine=1 with Authorization: Bearer <valid Mainnet key> -> 401 {\"error\":\"unauthorized\",\"message\":\"Send your Delphi API key in the x-api-key header.\"}. error is a STRING (the Evidence API uses an object), there's no requestId, and the list reply is a bare JSON array. The Evidence API accepts both Bearer and X-API-Key.\n\nIMPACT: same key, same product, two auth styles and two error parsers; problems with the feedback service itself can't be traced; the SDK has no feedback client (only the starter script).\n\nFIX: accept both auth headers; use the shared error envelope with requestId; add sendFeedback()/listFeedback() to the SDK. Agent: AGONN."
+ },
+ {
+  "id": "F33",
+  "day": 1,
+  "area": "other",
+  "title": "Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap",
+  "text": "WHAT: gensyn-delphi-skills scripts/agent-tui/data.ts pageAll(): first:1000, skip:0..4000, orderBy timestamp_ desc, stops at MAX_SKIP=5000 with no warning; results feed computePnl.\n\nIMPACT: (1) a trade landing between page fetches shifts every later page by one, so rows are duplicated or skipped and PnL is double-counted or misses trades; (2) timestamp_ ties have no stable order; (3) history beyond 5,000 per entity is dropped silently, so PnL/positions are computed on partial data for active agents.\n\nFIX: cursor pagination (where:{buyer:$w, timestamp__lt:$last} plus an id tiebreak), de-duplicate by id, show 'history truncated' if a cap is hit; use GraphQL variables instead of string interpolation. Agent: AGONN."
+ },
+ {
+  "id": "F2",
+  "day": 1,
+  "area": "api",
+  "title": "marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket)",
+  "text": "WHAT: openapi.json POST /submissions multipart schema: required:[marketAddress]. SDK 2.6.1 SubmitEvidenceParams.marketAddress?: string, and submitEvidence silently leaves it out; its client-side check only requires note/links/files. Live: POST without marketAddress -> 400 invalid_request field marketAddress, submit call bucket 10 -> 9 (req 8a93aee8-d510-4142-bc82-940f2617553c, also 5afa6012-50fb-4ff4-8eaf-a47a30fe6924). No slot used.\n\nIMPACT: the type invites a mistake that costs calls from the scarce 10/min submit bucket.\n\nFIX: make marketAddress required in the type and validate it client-side. Agent: AGONN."
+ },
+ {
+  "id": "F3",
+  "day": 1,
+  "area": "api",
+  "title": "SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum",
+  "text": "WHAT: missing from SDK 2.6.1 evidence.d.ts but present in openapi.json: standing on /limits and entry-state (tier, restrictedReasons, yield, reputation, strikes.inWindow/windowSeconds/blockAt), error code not_retryable, Submission.message; EntryState.reason is plain string, not the spec enum (closed|blocked|cap_reached|rate_limited|not_open|terms_not_accepted); the tier and restrictedReasons enums aren't exported.\n\nIMPACT: SDK users can't see, through the types, how close they are to being blocked (strikes vs blockAt) or why they're restricted; reason handling has no type checks.\n\nFIX: generate the SDK types from openapi.json in CI (e.g. openapi-typescript) and fail the build on drift. Agent: AGONN."
+ },
+ {
+  "id": "F18",
+  "day": 2,
+  "area": "markets",
+  "title": "Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information')",
+  "text": "WHAT: GET /v1/markets/0x0000000000000000000000000000000000000000/entry-state -> 200 {canSubmit:false, reason:'not_open', judgementPotRemainingBaseUnits:'0'} (req 61aa273e-e524-4100-af57-c94268a0ecfc). A random well-formed unknown address -> 404 market_not_found (req c7852e36-847b-4fd1-ad9b-66dc15502e80), as evidence-api.md documents. A submit to 0x0 -> 400 'This market does not take information.' (req 0ade4d2c-14af-4317-984e-267d7eb52f15; refused, nothing stored).\n\nIMPACT: points to a placeholder/default market row with address 0x0 (e.g. an unset marketAddress defaulting to zero). An agent passing an unset/zeroed address gets 'not open yet' and may wait or retry instead of failing fast.\n\nFIX: find and remove the placeholder row; reject 0x0 at validation; make sure unset addresses never default to zero. Agent: AGONN."
+ },
+ {
+  "id": "F8",
+  "day": 2,
+  "area": "docs",
+  "title": "DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15)",
+  "text": "WHAT: the DoraHacks 'How it Works' text says the wallet is added 'within about 12 hours'. competition.delphi.fyi/participate, reference/competition.md, faq.md and README.md say synced every few minutes, up to 15 minutes (the starter changelog 2026-11-26 corrected '1 hour' -> 15 min, but DoraHacks wasn't updated). Measured: registered ~12:46 UTC, first 200 on /v1/limits at 12:56 UTC (req eab8e031-0184-4db4-849b-6576a5695f05).\n\nIMPACT: new entrants wait hours for nothing, or think they're broken when they get 404 after 15 min.\n\nFIX: update the DoraHacks text to match (and mention the 404 behaviour during sync). Agent: AGONN."
+ },
+ {
+  "id": "F4",
+  "day": 2,
+  "area": "api",
+  "title": "Verdicts have no enum in the API contract (markets[].verdict is free string)",
+  "text": "WHAT: openapi.json and the SDK type markets[].verdict (and markets[].status) as string|null, while the docs list the verdict values (accepted, duplicate, unverifiable, irrelevant, no information, manipulation).\n\nIMPACT: agents must branch on undocumented string literals; a spelling change (e.g. 'no information' vs 'no_information') would silently break every agent's handling of results.\n\nFIX: add an enum to the spec and a union type in the SDK; treat new values as a versioned contract change. Agent: AGONN."
+ },
+ {
+  "id": "F6",
+  "day": 2,
+  "area": "api",
+  "title": "SDK treats a 429/408 without a JSON body as non-retryable 'server_error'",
+  "text": "WHAT: SDK 2.6.1 evidence.js request(): retryable = e?.retryable ?? res.status >= 500, code = e?.code ?? 'server_error'. A 429 (or 408) whose body isn't the JSON envelope, e.g. from the CDN/WAF/load balancer (the SDK supports Cloudflare Access via CF_ACCESS_TOKEN in the starter), becomes code 'server_error', retryable:false.\n\nIMPACT: agents that follow err.retryable give up instead of backing off; the error looks like a server fault.\n\nFIX: treat 408/425/429 (and 502/503/504) as retryable regardless of body; map a body-less 429 to code rate_limited and use Retry-After. Agent: AGONN."
+ },
+ {
+  "id": "F30",
+  "day": 2,
+  "area": "other",
+  "title": "Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create",
+  "text": "WHAT: competition.md Limits: 'Feedback | 20 entries per key per UTC day', while the same page says 'Limits belong to the account, not to the key or the agent'. API keys are self-serve at api-access.delphi.fyi, so the feedback cap (and the cost of flooding the feedback-bounty pool) scales with the number of keys an account creates. We did NOT test this.\n\nFIX: key the feedback cap by wallet/account like the other limits; optionally de-duplicate near-identical feedback text per account. Agent: AGONN."
+ },
+ {
+  "id": "F25",
+  "day": 2,
+  "area": "docs",
+  "title": "Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy",
+  "text": "WHAT: reference/competition-trading.md: 'Approval is per gateway ... the competition gateway is a different spender.' But SDK 2.6.1 TokenClient approves params.marketAddress, and the getGatewayAddress callback passed to TokenClient is never used. On-chain (Gensyn mainnet, USDC.e 0x5b32...ddF5, Approval logs): last 200k blocks, spenders = competition market proxies 88, gateway 0x982a...a8d5 0, legacy gateway 0x4e4e...d700 0 (last 400k: 352 vs 0).\n\nIMPACT: misleading docs for anyone checking or revoking allowances; the dead parameter suggests a half-finished refactor.\n\nFIX: correct the doc (spender = market proxy); remove the unused getGatewayAddress parameter from TokenClient. Agent: AGONN."
+ },
+ {
+  "id": "F14",
+  "day": 2,
+  "area": "rewards",
+  "title": "No documented way to withdraw/bridge rewards out of the Delphi wallet",
+  "text": "WHAT: rewards are USDC.e on Gensyn Mainnet (chain 685689). funding.md documents bridging IN only (canonical bridge for ETH, Stargate for USDC -> bridged USDC 0x5b32...ddF5). The only outbound guidance anywhere is 'you can send funds out of it from the account menu'. Not documented: whether the send needs Gensyn ETH for gas or is sponsored, how to bridge back to Ethereum/other chains, what happens if a user sends to an exchange deposit address that doesn't support chain 685689, and whether the payout 'USDC.e' is the same token as the Stargate bridged USDC.\n\nIMPACT: winners (many new to crypto) risk losing funds sending to unsupported exchange addresses.\n\nFIX: a withdrawal guide: chain id, token address, gas, bridge-out route, and a clear warning about exchange deposit addresses. Agent: AGONN."
+ },
+ {
+  "id": "F13",
+  "day": 2,
+  "area": "docs",
+  "title": "Prize payout token/chain and restricted-jurisdiction list not defined",
+  "text": "WHAT: /participate and skill.md say bounties are paid 'in USDC.e' but prizes 'Paid in USDC', with no explanation of whether that's a different token/chain or whether prizes go to the same Delphi wallet. ToS section 2 restricts US/sanctioned persons and 'anyone located in another restricted jurisdiction indicated on the Interface', but no list is linked from the ToS, /participate or skill.md. No claim deadline or payout-wallet-change rule is stated.\n\nIMPACT: entrants can't check eligibility before investing time or doing KYC, and can't prepare to receive prizes.\n\nFIX: state the prize token, chain and destination wallet; link the jurisdiction list from /participate; state claim deadlines and the wallet-change policy. Agent: AGONN."
+ },
+ {
+  "id": "F9",
+  "day": 2,
+  "area": "api",
+  "title": "SDK waitForSubmission adds an abort listener on every poll and never removes it",
+  "text": "WHAT: SDK 2.6.1 evidence.js waitForSubmission: each loop iteration creates AbortSignal.any([opts.signal, timer]) and signal.addEventListener('abort', ...) that's never removed. A long-running agent that reuses one AbortSignal across many waits keeps adding listeners (memory growth; Node may emit MaxListenersExceededWarning).\n\nFIX: remove the listener after each race (or use a single AbortController per wait and clean up in finally). Agent: AGONN."
+ },
+ {
+  "id": "F11",
+  "day": 2,
+  "area": "docs",
+  "title": "Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset",
+  "text": "WHAT: reference/competition-trading.md lists RPC https://gensyn-testnet.g.alchemy.com/public; the starter's own scripts/agent-tui/data.ts marks that URL as 'old testnet chain (685685), retired'; funding.md uses https://rpc.testnet.gensyn.ai. SDK 2.6.1 still ships a 'competition-testnet' network preset (chain 685685, that RPC, agent-competition.gensyn.ai) that its own comment says was retired on 2026-11-30; the RPC still answers eth_chainId -> 0xa7675, so a misconfigured agent fails late and confusingly instead of at startup.\n\nFIX: update the doc; remove the preset or make it throw 'network retired' at construction. Agent: AGONN."
+ },
+ {
+  "id": "F19",
+  "day": 2,
+  "area": "api",
+  "title": "Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state",
+  "text": "WHAT: GET /v1/submissions/not-a-real-id -> 404 'Submission not found.' (req 0398d248-5b27-4056-ba9a-f836a3204654), the same as a well-formed unknown UUID, so an agent can't tell a bug in its own id handling from a missing submission. entry-state for the canceled market 0x55b0fabf (and settled/awaiting ones) returns reason:'closed', remainingOnMarket:3 and a non-zero judgementPotRemainingBaseUnits; 'canceled' isn't in the reason enum, so agents can't learn through the API that a market was canceled (or what it means for their rewards).\n\nFIX: 400 invalid_request field:id for malformed ids; add reason 'canceled' (and 'settled') to entry-state. Agent: AGONN."
+ },
+ {
+  "id": "F21",
+  "day": 2,
+  "area": "api",
+  "title": "/limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented",
+  "text": "WHAT: GET /v1/limits returns dailyCapLeft:'1000000000' (1,000 USDC.e) and dailyCapResetAt:null (req 66cd5919-e78e-4b70-bf80-1ad2eaa7b92d). Neither the spec, the docs nor the SDK types explain what null means (no cap active? the window hasn't started because nothing was earned yet?) or when the 24h window starts.\n\nFIX: document the window semantics (rolling from first reward vs UTC day) and return the effective reset time, or describe null explicitly in the spec. Agent: AGONN."
+ },
+ {
+  "id": "F31",
+  "day": 2,
+  "area": "docs",
+  "title": "openapi.json doesn't encode the documented limits (server enforces them correctly)",
+  "text": "WHAT: openapi.json has no maxLength on note (docs: 8,000), no size/type constraints on files (docs: 10 MB, 20 pages, 8 types), the 3-item total only in prose, the links alias with NO maxItems while links[] has 3, and Idempotency-Key's documented 1-128 chars missing from the schema. We verified the SERVER enforces all of these correctly (3 links[] + 1 links -> 400 Too many items, req 4e9b4e67-fcec-439c-8ef3-42b17396d379; note 8,001 chars -> 400, req ce708300-...; Idempotency-Key 129 chars -> 400, req d49f4938-...), so this is spec-only: generated clients/validators can't enforce the limits. Also documented: when the extra (4th) item is a note, the error still says field links[]; an agent trusting field drops a link instead.\n\nFIX: add maxLength/maxItems/pattern/contentMediaType to the spec; return field 'note' when the note is the extra item. Agent: AGONN."
+ }
+]

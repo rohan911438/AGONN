@@ -1,0 +1,26 @@
+F1   BUG PRESENT            SDK: retrySubmission(): Promise<EvidenceResult<Submission>>; spec 202 properties: [id,requestId]
+F2   BUG PRESENT            spec required=[marketAddress]; SDK has 'marketAddress?: string': true | live: POST without marketAddress -> 400 field=marketAddress submitBucketRemaining=9 req=8a93aee8-d510-4142-bc82-940f2617553c
+F3   BUG PRESENT            absent from SDK evidence.d.ts: standing, not_retryable, message?: string (all present in openapi.json)
+F4   BUG PRESENT            spec markets[].verdict = {"anyOf":[{"type":"string"},{"type":"null"}]}
+F5   BUG PRESENT            submitEvidence uses 'p.idempotencyKey ?? randomUUID()': true; key exposed on EvidenceApiError/result: false
+F6   BUG PRESENT            request(): retryable = e?.retryable ?? res.status >= 500  -> a 429/408 without JSON body is non-retryable, code 'server_error'
+F7   BUG PRESENT            0x94dbba7c: judgement spent 3471353 paid 687045; settlement spent 12147380 paid 1873874 || 0x191257a0: judgement spent 922091 paid 922091; settlement spent 0 paid 0 || 0x0d79f61a: judgement spent 5808644 paid 2351810; settlement spent 16860724 paid 4208197
+F9   BUG PRESENT            waitForSubmission(): per poll, AbortSignal.any([opts.signal, timer]) + addEventListener('abort', …) never removed
+F10  BUG PRESENT            testnet key -> 401 unauthorized: "The API key is not valid, or its wallet has no Delphi account yet. If the wallet has never signed in to Delphi, sign in at https://delphi.fyi with it, then try again. Keys: https://api-access.delphi.fyi" req=767a2339-2191-4996-b023-4737d2204d9e
+F15  BUG PRESENT            RateLimit-Remaining/Reset over 15 sequential reads 1.2s apart: 99/61 98/59 97/57 96/55 95/53 94/52 93/49 92/46 99/61* 91/34 90/32 89/30 88/26 87/25 86/23  (* = counter went UP within the window: 1x)
+F16  BUG PRESENT            GET /submissions?market=0x123 -> 200 {"items":[],"nextCursor":null,"requestId":"293eb269-1525-4d5 req=293eb269-1525-4d5d-b48a-50af464afc7c | GET /markets/0x123/entry-state -> 404 market_not_found req=f468a545-b803-4fcc-b0c5-ca7e0f1a3fbd
+F17  BUG PRESENT            GET /v1/does-not-exist -> 404 content-type=text/html; charset=utf-8 body starts "<!DOCTYPE html><html lang="en" class="__"
+F18  BUG PRESENT            entry-state 0x0 -> 200 reason=not_open req=61aa273e-e524-4100-af57-c94268a0ecfc | random unknown -> 404 market_not_found req=c7852e36-847b-4fd1-ad9b-66dc15502e80 | submit to 0x0 -> 400 "This market does not take information." req=0ade4d2c-14af-4317-984e-267d7eb52f15
+F19  BUG PRESENT            malformed id -> 404 "Submission not found." req=0398d248-5b27-4056-ba9a-f836a3204654 | canceled market 0x55b0fabf entry-state reason=closed remainingOnMarket=3
+F20  BUG PRESENT            hourEndsAt=2026-12-02T14:00:00.000Z (fixed UTC clock hour) req=1dd34d9f-92d0-4458-bafc-3048fb3d9f6f
+F21  BUG PRESENT            dailyCapLeft=1000000000 dailyCapResetAt=null req=66cd5919-e78e-4b70-bf80-1ad2eaa7b92d
+F22  BUG PRESENT            market 0xc43f7318bf91915dba2a3a02489bded2adc1731f: lowercase -> 5 buys, mixed-case -> 0 buys; SDK subgraph.js lowercases input: false
+F23  BUG PRESENT            SDK default mainnet subgraph, settled/failed/requests per resolved competition market: 0x94dbba7c(settled:no)->0/0/0 0x191257a0(settled:yes)->0/0/0 0x0d79f61a(settled:no)->0/0/0 0x55b0fabf(canceled)->0/0/0
+F24  BUG PRESENT            subgraph.js interpolates user input into GraphQL: where: { marketProxy: "${marketProxy}" }, first: ${first}, skip: ${skip}
+F25  BUG PRESENT            USDC.e Approval spenders, last 200k blocks: {"gateway":0,"legacyGateway":0,"competitionMarket":88,"other":371}; TokenClient never calls getGatewayAddress(): true
+F26  BUG PRESENT            token.js: approveToken amount = params.amount ?? 2^256-1; ensureTokenApproval approveAmount = params.approveAmount ?? 2^256-1
+F28  BUG PRESENT            /limits fields: submitsPerHour,submissionsPerMarket,submitsLeftThisHour,hourEndsAt,dailyCapLeft,dailyCapResetAt,standing,requestId (no duplicate-refund counter; docs: 10 refunds / 24h) req=bea07c13-fd3a-4397-a364-66ac8f3bc0c0
+F29  BUG PRESENT            feedback GET with Bearer -> 401 {"error":"unauthorized","message":"Send your Delphi API key in the x-api-key header."} (error is a string, requestId: none)
+F32  BUG PRESENT            closed: 400 invalid_request/marketAddress "Submissions closed" req=2b8a516d-fd28-484f-b5da-c1b0572adc1d || not-open(0x0): 400 invalid_request/marketAddress "This market does not take information." req=cebd9369-8efe-4975-8519-17862ece8773 || missing: 400 invalid_request/marketAddress "marketAddress is required: send the address of an " req=85dcece2-9283-443f-83ec-068622bc5be2 || stored afterwards: 0 items
+
+24 present · 0 not reproduced · 0 skipped · 0 errors — 2026-12-02T13:46:43.003Z

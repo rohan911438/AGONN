@@ -1,0 +1,334 @@
+{
+ "F27": {
+  "sev": "High",
+  "comp": "Judging / Evidence API",
+  "ev": "Docs + spec",
+  "auto": false,
+  "prevent": [
+   "Publish the exact judge read limit and enforce it server-side at submit time, so oversized input is rejected or warned on **before** a submission id (and slot) is issued.",
+   "Return `itemsRead` (chars read / total, truncated flag) in every receipt so entrants and auditors can verify what the judge saw.",
+   "Exclude truncated-and-irrelevant results from yield and tier calculations; this removes the incentive to pad documents and protects honest entrants.",
+   "Keep the limit server-enforced: publishing it doesn't make the judge easier to game, because judging quality doesn't depend on the limit being secret."
+  ]
+ },
+ "F23": {
+  "sev": "High",
+  "comp": "SDK presets / Subgraph / Docs",
+  "ev": "LIVE (public subgraph)",
+  "auto": true,
+  "prevent": [
+   "Publish an independently verifiable settlement source (gateway, factory and subgraph for competition markets). Public verifiability is the main control against payout errors and insider manipulation.",
+   "Make `getMarketSettlement` fail loudly (`MarketNotIndexedError` / `indexed:false`) when a market isn't covered by the configured subgraph, instead of returning `[]`.",
+   "Add a monitored job that cross-checks `markets.json` settlement status against on-chain or subgraph state and alerts on mismatch."
+  ]
+ },
+ "F15": {
+  "sev": "High",
+  "comp": "Evidence API infrastructure (rate limiting)",
+  "ev": "LIVE (3 reproductions)",
+  "auto": true,
+  "prevent": [
+   "Store rate-limit counters in one shared atomic store keyed by **account** (Redis `INCR`+`EXPIRE`, Memorystore, Durable Objects, or edge rate-limit rules), never in per-instance memory.",
+   "Compute `RateLimit-*` headers from that shared store so clients see the real budget.",
+   "Alert when any account's observed request rate exceeds `RateLimit-Limit` (a cheap detector for this whole class of bug).",
+   "Add a cross-instance regression test (N+1 requests spread over instances must produce a 429).",
+   "Audit the hourly, daily and per-market limits for the same storage pattern."
+  ],
+  "reproBash": "for i in $(seq 15); do\n  curl -s -o /dev/null -D - -H \"Authorization: Bearer $DELPHI_API_ACCESS_KEY\" https://delphi.fyi/v1/terms | grep -i \"^ratelimit-remaining\"\n  sleep 1.2\ndone\n# Expected: strictly decreasing within the 60 s window. Actual: the value jumps back up (e.g. ... 93, 92, 99, 91 ...)"
+ },
+ "F5": {
+  "sev": "Medium",
+  "comp": "SDK `EvidenceClient.submitEvidence`",
+  "ev": "Source + docs",
+  "auto": true,
+  "prevent": [
+   "Generate the Idempotency-Key before the request and expose it on every outcome (`err.idempotencyKey`, `result.meta.idempotencyKey`).",
+   "Or derive it deterministically from the content (`sha256(market+note+links+fileHashes)`), so naive retries can never create duplicates.",
+   "Server side: consider content-hash de-duplication per account and market within a short window, independent of the header."
+  ]
+ },
+ "F1": {
+  "sev": "Medium",
+  "comp": "SDK types",
+  "ev": "Source + spec",
+  "auto": true,
+  "prevent": [
+   "Generate SDK types from `openapi.json` in CI and fail the build on drift.",
+   "Contract tests: run the SDK against a mock built from the spec, so a typed field that's always `undefined` fails the build."
+  ]
+ },
+ "F7": {
+  "sev": "Medium",
+  "comp": "Rewards accounting / markets.json",
+  "ev": "LIVE (public data)",
+  "auto": true,
+  "prevent": [
+   "Enforce the invariant `pot = remaining + paid + voided + held(reserved)` in the payout job, and halt payouts on violation.",
+   "Publish `judgementVoided`, `settlementReserved` and `settlementReleased` per market so anyone can reconcile.",
+   "Release voided rewards and unused settlement reservations back to `potsRemaining` atomically, with an audit log entry."
+  ]
+ },
+ "F16": {
+  "sev": "Medium",
+  "comp": "Evidence API `GET /submissions`",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Validate every address parameter against `^0x[0-9a-fA-F]{40}$`; reject malformed values with `400 field:market`.",
+   "Return `404 market_not_found` for unknown markets, the same as entry-state.",
+   "Add `pattern` constraints in the spec so generated clients validate too."
+  ]
+ },
+ "F32": {
+  "sev": "Medium",
+  "comp": "Evidence API `POST /submissions`",
+  "ev": "LIVE (refused submits)",
+  "auto": true,
+  "prevent": [
+   "Add stable machine codes `market_closed` / `market_not_open` that mirror the entry-state `reason`.",
+   "Validate in a fixed order (shape → auth/terms → market state → quotas) so the same request always gets the same error.",
+   "Never require clients to parse English messages for control flow."
+  ]
+ },
+ "F22": {
+  "sev": "Medium",
+  "comp": "SDK `SubgraphClient`",
+  "ev": "LIVE (public subgraph)",
+  "auto": true,
+  "prevent": [
+   "Normalise addresses with `.toLowerCase()` after validation in every SDK entry point.",
+   "Add a unit test passing a checksummed address that must return the same rows as the lowercase one."
+  ]
+ },
+ "F26": {
+  "sev": "Medium",
+  "comp": "SDK `TokenClient` / starter `buy-shares.ts`",
+  "ev": "Source + on-chain",
+  "auto": true,
+  "prevent": [
+   "Default approvals to the **exact** amount needed (`maxTokensIn`); make unlimited an explicit opt-in with a warning.",
+   "Prefer EIP-2612 `permit` or Permit2 per trade so no standing allowance exists.",
+   "Ship `revokeApproval()` and a list-allowances helper; recommend revoking after a market settles.",
+   "Document the risk for autonomous agents that trade many upgradeable market proxies."
+  ]
+ },
+ "F24": {
+  "sev": "Medium",
+  "comp": "SDK `SubgraphClient`, starter TUI",
+  "ev": "Source",
+  "auto": true,
+  "prevent": [
+   "Use GraphQL **variables** for every user-controlled value; never interpolate strings into query text.",
+   "Validate addresses (`^0x[0-9a-f]{40}$`) and integers (`Number.isInteger`, bounds) before building any query.",
+   "Add a lint rule or test that fails on template literals inside GraphQL query strings."
+  ]
+ },
+ "F28": {
+  "sev": "Medium",
+  "comp": "Evidence API `GET /limits`",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Expose `duplicateRefundsLeft` and `duplicateRefundsResetAt` so agents can make informed decisions.",
+   "Keep the refund counter in the same shared store as the other account limits (see F15)."
+  ]
+ },
+ "F20": {
+  "sev": "Medium",
+  "comp": "Evidence API quotas",
+  "ev": "LIVE + docs",
+  "auto": true,
+  "prevent": [
+   "Use a sliding 60-minute window (or a token bucket) instead of fixed clock hours, which removes the 2× boundary burst.",
+   "Refund duplicates to the hour the slot was taken from (`takenInHour`), not the hour the verdict arrives."
+  ]
+ },
+ "F12": {
+  "sev": "Medium",
+  "comp": "Evidence API auth / access sync",
+  "ev": "LIVE",
+  "auto": false,
+  "prevent": [
+   "Return `403 access_pending` with `retryable:true` and `retryAfterSeconds` while registration is syncing.",
+   "Include the wallet the key belongs to in the hint so users can spot DoraHacks wallet mismatches themselves."
+  ]
+ },
+ "F10": {
+  "sev": "Medium",
+  "comp": "Evidence API auth",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Distinct codes: `wrong_network_key`, `invalid_key`, `no_delphi_account`.",
+   "This reveals nothing useful to an attacker: only someone already holding the key learns its network."
+  ]
+ },
+ "F17": {
+  "sev": "Medium",
+  "comp": "Evidence API routing",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Catch-all `/v1/*` route returning the JSON error envelope with `requestId`.",
+   "Monitoring: alert on HTML responses served under `/v1/`."
+  ]
+ },
+ "F29": {
+  "sev": "Medium",
+  "comp": "Feedback service",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "One shared auth middleware and error envelope (with `requestId`) across all Delphi APIs.",
+   "Add `sendFeedback()` / `listFeedback()` to the SDK so agents don't hand-roll requests."
+  ]
+ },
+ "F33": {
+  "sev": "Medium",
+  "comp": "Starter agent TUI (`data.ts`)",
+  "ev": "Source",
+  "auto": false,
+  "prevent": [
+   "Cursor pagination (`timestamp_lt` + `id` tiebreak) and de-duplication by `id`.",
+   "Warn visibly when history is truncated; never compute PnL silently on partial data."
+  ]
+ },
+ "F2": {
+  "sev": "Medium",
+  "comp": "SDK `SubmitEvidenceParams`",
+  "ev": "LIVE + source",
+  "auto": true,
+  "prevent": [
+   "Make `marketAddress` required in the type and validate it client-side before using a scarce submit call."
+  ]
+ },
+ "F3": {
+  "sev": "Medium",
+  "comp": "SDK types",
+  "ev": "Source + spec",
+  "auto": true,
+  "prevent": [
+   "Generate types from the spec in CI; export the tier, reason and restrictedReasons enums.",
+   "Surface `standing.strikes` vs `blockAt` prominently so agents can stop before being blocked."
+  ]
+ },
+ "F18": {
+  "sev": "Low",
+  "comp": "Market registry",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Remove the placeholder 0x0 market record; reject the zero address at validation.",
+   "Add a database constraint so `marketAddress` can never default to the zero address."
+  ]
+ },
+ "F8": {
+  "sev": "Low",
+  "comp": "Docs (DoraHacks)",
+  "ev": "LIVE timing",
+  "auto": false,
+  "prevent": [
+   "Keep one source of truth for onboarding facts and link to it from DoraHacks instead of duplicating text."
+  ]
+ },
+ "F4": {
+  "sev": "Low",
+  "comp": "API contract",
+  "ev": "Spec",
+  "auto": true,
+  "prevent": [
+   "Treat the verdict enum as a versioned contract; announce new values before shipping them."
+  ]
+ },
+ "F6": {
+  "sev": "Low",
+  "comp": "SDK error handling",
+  "ev": "Source",
+  "auto": true,
+  "prevent": [
+   "Classify 408/425/429/502/503/504 as retryable regardless of body; honour `Retry-After`."
+  ]
+ },
+ "F30": {
+  "sev": "Low",
+  "comp": "Feedback limits",
+  "ev": "Docs (not tested)",
+  "auto": false,
+  "prevent": [
+   "Rate-limit feedback per wallet/account, not per key, consistent with every other limit.",
+   "De-duplicate near-identical feedback text per account to deter flooding of the bounty pool."
+  ]
+ },
+ "F25": {
+  "sev": "Low",
+  "comp": "Docs / SDK `TokenClient`",
+  "ev": "LIVE (on-chain)",
+  "auto": true,
+  "prevent": [
+   "Correct the doc (the spender is the market proxy); remove the dead `getGatewayAddress` parameter so the spender is unambiguous in code review."
+  ]
+ },
+ "F14": {
+  "sev": "Low",
+  "comp": "Docs (rewards withdrawal)",
+  "ev": "Docs",
+  "auto": false,
+  "prevent": [
+   "Publish a withdrawal guide with a prominent warning against sending to exchange deposit addresses that don't support chain 685689; consider an in-app check that blocks known exchange addresses."
+  ]
+ },
+ "F13": {
+  "sev": "Low",
+  "comp": "Docs / ToS",
+  "ev": "Docs",
+  "auto": false,
+  "prevent": [
+   "State the prize token, chain and destination wallet; link the restricted-jurisdiction list from /participate."
+  ]
+ },
+ "F9": {
+  "sev": "Minor",
+  "comp": "SDK `waitForSubmission`",
+  "ev": "Source",
+  "auto": true,
+  "prevent": [
+   "Remove listeners in `finally`; add a test that runs 1,000 waits on one signal and checks the listener count."
+  ]
+ },
+ "F11": {
+  "sev": "Minor",
+  "comp": "Docs / SDK presets",
+  "ev": "Source",
+  "auto": false,
+  "prevent": [
+   "Make retired network presets throw `NetworkRetiredError` at construction instead of failing late."
+  ]
+ },
+ "F19": {
+  "sev": "Minor",
+  "comp": "Evidence API",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "`400` for malformed ids; add `canceled`/`settled` to the entry-state reason enum."
+  ]
+ },
+ "F21": {
+  "sev": "Minor",
+  "comp": "Evidence API `/limits`",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Document the daily-cap window and always return an effective reset time."
+  ]
+ },
+ "F31": {
+  "sev": "Minor",
+  "comp": "API spec",
+  "ev": "Spec (server OK)",
+  "auto": false,
+  "prevent": [
+   "Encode every documented limit in `openapi.json` (maxLength, maxItems, pattern, media types) so clients validate before using quota."
+  ]
+ }
+}

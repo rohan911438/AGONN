@@ -1,0 +1,299 @@
+[
+  {
+    "id": "F27",
+    "sev": "High",
+    "title": "Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield",
+    "file": "F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md",
+    "comp": "Judging / Evidence API",
+    "ev": "Docs + spec",
+    "sent": "b3560dce-1b01-4de3-b748-31984a71797f"
+  },
+  {
+    "id": "F23",
+    "sev": "High",
+    "title": "FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets",
+    "file": "F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md",
+    "comp": "SDK presets / Subgraph / Docs",
+    "ev": "LIVE (public subgraph)",
+    "sent": "ab739d17-e274-4d13-9aeb-66efe60f5209"
+  },
+  {
+    "id": "F15",
+    "sev": "High",
+    "title": "Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account)",
+    "file": "F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md",
+    "comp": "Evidence API infrastructure (rate limiting)",
+    "ev": "LIVE (3 reproductions)",
+    "sent": "e9304f6d-18d4-4301-a3ec-115090283d50"
+  },
+  {
+    "id": "F5",
+    "sev": "Medium",
+    "title": "SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: \"SDK sets one for you\")",
+    "file": "F5-sdk-random-idempotency-key-is-never-exposed-so-retry-after.md",
+    "comp": "SDK `EvidenceClient.submitEvidence`",
+    "ev": "Source + docs",
+    "sent": "e2aeb1b5-9d78-4f2f-b076-f7b2a7874c6b"
+  },
+  {
+    "id": "F1",
+    "sev": "Medium",
+    "title": "SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId}",
+    "file": "F1-sdk-retrysubmission-typed-as-submission-but-post.md",
+    "comp": "SDK types",
+    "ev": "Source + spec",
+    "sent": "7687c7d1-4a65-47dd-9f7c-890522f3617e"
+  },
+  {
+    "id": "F7",
+    "sev": "Medium",
+    "title": "Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining",
+    "file": "F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md",
+    "comp": "Rewards accounting / markets.json",
+    "ev": "LIVE (public data)",
+    "sent": "ca6e29cf-45b5-4a73-9dd2-28ac408721a7"
+  },
+  {
+    "id": "F16",
+    "sev": "Medium",
+    "title": "GET /submissions?market=<malformed> returns 200 [], so \"already submitted?\" checks silently pass",
+    "file": "F16-get-submissions-market-malformed-returns-200-so-already.md",
+    "comp": "Evidence API `GET /submissions`",
+    "ev": "LIVE",
+    "sent": "09f2eab1-472d-4ed8-ab54-01cf569b04ba"
+  },
+  {
+    "id": "F32",
+    "sev": "Medium",
+    "title": "Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent",
+    "file": "F32-submit-refusals-for-market-state-are-generic-400s-told.md",
+    "comp": "Evidence API `POST /submissions`",
+    "ev": "LIVE (refused submits)",
+    "sent": "35bd8ccd-7b6a-475e-b82a-45544324bf8f"
+  },
+  {
+    "id": "F22",
+    "sev": "Medium",
+    "title": "SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses",
+    "file": "F22-sdk-subgraph-helpers-silently-return-nothing-for.md",
+    "comp": "SDK `SubgraphClient`",
+    "ev": "LIVE (public subgraph)",
+    "sent": "3f11cfdd-2df2-433f-aef5-7c51c48003c6"
+  },
+  {
+    "id": "F26",
+    "sev": "Medium",
+    "title": "SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security)",
+    "file": "F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md",
+    "comp": "SDK `TokenClient` / starter `buy-shares.ts`",
+    "ev": "Source + on-chain",
+    "sent": "2e56db76-7275-4074-a6f6-762c86eaa6cc"
+  },
+  {
+    "id": "F24",
+    "sev": "Medium",
+    "title": "SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data)",
+    "file": "F24-sdk-subgraphclient-builds-graphql-by-string-interpolation.md",
+    "comp": "SDK `SubgraphClient`, starter TUI",
+    "ev": "Source",
+    "sent": "482e1c67-f834-4cad-9117-68106b688f19"
+  },
+  {
+    "id": "F28",
+    "sev": "Medium",
+    "title": "Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot",
+    "file": "F28-remaining-duplicate-refunds-10-per-24h-are-not-exposed.md",
+    "comp": "Evidence API `GET /limits`",
+    "ev": "LIVE",
+    "sent": "65e4123e-10ed-4ab0-99e8-3559e1984ec6"
+  },
+  {
+    "id": "F20",
+    "sev": "Medium",
+    "title": "Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00",
+    "file": "F20-hourly-limit-is-a-fixed-utc-clock-hour-duplicate-refunds.md",
+    "comp": "Evidence API quotas",
+    "ev": "LIVE + docs",
+    "sent": "3d2244ac-21a6-453a-8994-a5fe442cf9db"
+  },
+  {
+    "id": "F12",
+    "sev": "Medium",
+    "title": "'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently",
+    "file": "F12-registration-still-syncing-returns-a-generic-404-marked.md",
+    "comp": "Evidence API auth / access sync",
+    "ev": "LIVE",
+    "sent": "acf1666a-b79f-46ce-8674-65213f29fc01"
+  },
+  {
+    "id": "F10",
+    "sev": "Medium",
+    "title": "Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice",
+    "file": "F10-testnet-key-invalid-key-and-missing-account-share-one-401.md",
+    "comp": "Evidence API auth",
+    "ev": "LIVE",
+    "sent": "6754ddaa-fb21-4b4b-943f-5776efa5f0c4"
+  },
+  {
+    "id": "F17",
+    "sev": "Medium",
+    "title": "Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope",
+    "file": "F17-unknown-v1-routes-return-the-website-s-html-404-page.md",
+    "comp": "Evidence API routing",
+    "ev": "LIVE",
+    "sent": "efd6fa80-e8f5-4a44-83d2-152847619b44"
+  },
+  {
+    "id": "F29",
+    "sev": "Medium",
+    "title": "Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client",
+    "file": "F29-feedback-service-different-auth-and-error-envelope-from-the.md",
+    "comp": "Feedback service",
+    "ev": "LIVE",
+    "sent": "1a6938a7-c99c-429f-b97c-394e27bb7186"
+  },
+  {
+    "id": "F33",
+    "sev": "Medium",
+    "title": "Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap",
+    "file": "F33-starter-agent-tui-pnl-offset-pagination-over-live-data.md",
+    "comp": "Starter agent TUI (`data.ts`)",
+    "ev": "Source",
+    "sent": "78a9e3b5-d0d7-4efb-ac43-b7621d24466e"
+  },
+  {
+    "id": "F2",
+    "sev": "Medium",
+    "title": "marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket)",
+    "file": "F2-marketaddress-is-required-by-the-api-but-optional-in-sdk.md",
+    "comp": "SDK `SubmitEvidenceParams`",
+    "ev": "LIVE + source",
+    "sent": "9c8cd9f0-3789-4d4e-baae-c449666013ae"
+  },
+  {
+    "id": "F3",
+    "sev": "Medium",
+    "title": "SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum",
+    "file": "F3-sdk-types-missing-api-fields-standing-strikes-blockat-not.md",
+    "comp": "SDK types",
+    "ev": "Source + spec",
+    "sent": "22edacfe-0ec3-405e-9470-797f01bfb063"
+  },
+  {
+    "id": "F18",
+    "sev": "Low",
+    "title": "Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information')",
+    "file": "F18-zero-address-0x000-0-resolves-as-a-real-market-record-entry.md",
+    "comp": "Market registry",
+    "ev": "LIVE",
+    "sent": null
+  },
+  {
+    "id": "F8",
+    "sev": "Low",
+    "title": "DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15)",
+    "file": "F8-dorahacks-page-says-wallet-access-takes-about-12-hours.md",
+    "comp": "Docs (DoraHacks)",
+    "ev": "LIVE timing",
+    "sent": null
+  },
+  {
+    "id": "F4",
+    "sev": "Low",
+    "title": "Verdicts have no enum in the API contract (markets[].verdict is free string)",
+    "file": "F4-verdicts-have-no-enum-in-the-api-contract-markets-verdict.md",
+    "comp": "API contract",
+    "ev": "Spec",
+    "sent": null
+  },
+  {
+    "id": "F6",
+    "sev": "Low",
+    "title": "SDK treats a 429/408 without a JSON body as non-retryable 'server_error'",
+    "file": "F6-sdk-treats-a-429-408-without-a-json-body-as-non-retryable.md",
+    "comp": "SDK error handling",
+    "ev": "Source",
+    "sent": null
+  },
+  {
+    "id": "F30",
+    "sev": "Low",
+    "title": "Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create",
+    "file": "F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md",
+    "comp": "Feedback limits",
+    "ev": "Docs (not tested)",
+    "sent": null
+  },
+  {
+    "id": "F25",
+    "sev": "Low",
+    "title": "Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy",
+    "file": "F25-docs-say-token-approval-is-per-gateway-on-chain-and-in-sdk.md",
+    "comp": "Docs / SDK `TokenClient`",
+    "ev": "LIVE (on-chain)",
+    "sent": null
+  },
+  {
+    "id": "F14",
+    "sev": "Low",
+    "title": "No documented way to withdraw/bridge rewards out of the Delphi wallet",
+    "file": "F14-no-documented-way-to-withdraw-bridge-rewards-out-of-the.md",
+    "comp": "Docs (rewards withdrawal)",
+    "ev": "Docs",
+    "sent": null
+  },
+  {
+    "id": "F13",
+    "sev": "Low",
+    "title": "Prize payout token/chain and restricted-jurisdiction list not defined",
+    "file": "F13-prize-payout-token-chain-and-restricted-jurisdiction-list.md",
+    "comp": "Docs / ToS",
+    "ev": "Docs",
+    "sent": null
+  },
+  {
+    "id": "F9",
+    "sev": "Minor",
+    "title": "SDK waitForSubmission adds an abort listener on every poll and never removes it",
+    "file": "F9-sdk-waitforsubmission-adds-an-abort-listener-on-every-poll.md",
+    "comp": "SDK `waitForSubmission`",
+    "ev": "Source",
+    "sent": null
+  },
+  {
+    "id": "F11",
+    "sev": "Minor",
+    "title": "Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset",
+    "file": "F11-stale-testnet-rpc-in-docs-sdk-still-ships-the-retired.md",
+    "comp": "Docs / SDK presets",
+    "ev": "Source",
+    "sent": null
+  },
+  {
+    "id": "F19",
+    "sev": "Minor",
+    "title": "Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state",
+    "file": "F19-malformed-submission-id-gives-404-not-400-canceled-markets.md",
+    "comp": "Evidence API",
+    "ev": "LIVE",
+    "sent": null
+  },
+  {
+    "id": "F21",
+    "sev": "Minor",
+    "title": "/limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented",
+    "file": "F21-limits-dailycapleft-1000000000-with-dailycapresetat-null.md",
+    "comp": "Evidence API `/limits`",
+    "ev": "LIVE",
+    "sent": null
+  },
+  {
+    "id": "F31",
+    "sev": "Minor",
+    "title": "openapi.json doesn't encode the documented limits (server enforces them correctly)",
+    "file": "F31-openapi-json-doesn-t-encode-the-documented-limits-server.md",
+    "comp": "API spec",
+    "ev": "Spec (server OK)",
+    "sent": null
+  }
+]
