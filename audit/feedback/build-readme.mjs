@@ -23,7 +23,7 @@ const sentAt = Object.values(sent).map((s) => s.at).sort();
 const day = (iso) => iso.slice(0, 10);
 const batches = Object.entries(Object.values(sent).reduce((a, s) => ((a[day(s.at)] = (a[day(s.at)] || 0) + 1), a), {}));
 const queued = idx.filter((b) => !sent[b.id]);
-const errata = drafts.filter((d) => !/^F\d+$/.test(d.id));
+const errata = drafts.filter((d) => !/^F\d+$/.test(d.id) && !/^R\d+$/.test(d.id));
 
 const subs = existsSync(new URL("../../agent/submissions.json", import.meta.url)) ? rd("../../agent/submissions.json") : [];
 const usdc = (v) => v == null ? "—" : (Number(v) / 1e6).toFixed(2);
