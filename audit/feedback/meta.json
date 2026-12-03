@@ -330,5 +330,50 @@
   "prevent": [
    "Encode every documented limit in `openapi.json` (maxLength, maxItems, pattern, media types) so clients validate before using quota."
   ]
+ },
+ "F34": {
+  "sev": "Low",
+  "comp": "Evidence API (HTTP caching)",
+  "ev": "LIVE",
+  "auto": true,
+  "prevent": [
+   "Send `Cache-Control: private, no-store` on every authenticated `/v1` response.",
+   "Add `Vary: Authorization, X-API-Key` so no cache can mix up accounts.",
+   "Add a CDN bypass-cache rule for `/v1/*` and a monitor that alerts if `cf-cache-status` is ever HIT on `/v1`."
+  ]
+ },
+ "F35": {
+  "sev": "Medium",
+  "comp": "SDK presets / deployments / SECURITY.md",
+  "ev": "LIVE (on-chain)",
+  "auto": true,
+  "prevent": [
+   "Publish every live deployment (gateway, factory, oracle relayer, subgraph) in one canonical table and generate the SDK presets from it.",
+   "Make `resolveGateways` fail loudly for markets no known factory claims; never silently default.",
+   "Decode custom errors in the SDK so reverts explain themselves.",
+   "Keep the SECURITY.md scope in sync with the contracts that actually hold funds."
+  ]
+ },
+ "F36": {
+  "sev": "Medium",
+  "comp": "On-chain settlement / oracle relayer",
+  "ev": "LIVE (on-chain)",
+  "auto": true,
+  "prevent": [
+   "Govern the oracle hub and its ProxyAdmin with the same timelock or multisig as the gateway; no single-EOA owners.",
+   "Verify a signed attestation (or multi-node quorum) on-chain before accepting a result.",
+   "Add a challenge/delay window between result posting and payout, with a guardian path to fail disputed markets.",
+   "Use multisig proposers on the TimelockControllers, and alert on every scheduled operation.",
+   "Document the oracle trust model so participants know what they rely on."
+  ]
+ },
+ "F26c": {
+  "sev": "Minor",
+  "comp": "Correction (F26)",
+  "ev": "LIVE (on-chain)",
+  "auto": false,
+  "prevent": [
+   "Correction only; see F26 for prevention."
+  ]
  }
 }

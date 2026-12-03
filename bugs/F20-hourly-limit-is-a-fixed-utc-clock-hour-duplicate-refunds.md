@@ -1,13 +1,13 @@
-# F20 · 🟠 Medium · Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00
+# F20: Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API quotas |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE + docs |
 | **Automated repro** | `node audit/repro/repro.mjs --only F20` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:54 UTC · feedback id `3d2244ac-21a6-453a-8994-a5fe442cf9db` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:54 UTC · feedback id `3d2244ac-21a6-453a-8994-a5fe442cf9db` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ refund to the hour the slot was taken from (store takenInHour on the submission)
 Run `node audit/repro/repro.mjs --only F20`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

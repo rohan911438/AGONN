@@ -1,13 +1,13 @@
-# F33 · 🟠 Medium · Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap
+# F33: Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Starter agent TUI (`data.ts`) |
 | **Feedback area** | `other` |
 | **Evidence type** | Source |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:09 UTC · feedback id `78a9e3b5-d0d7-4efb-ac43-b7621d24466e` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:09 UTC · feedback id `78a9e3b5-d0d7-4efb-ac43-b7621d24466e` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ cursor pagination (where:{buyer:$w, timestamp__lt:$last} plus an id tiebreak), d
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

@@ -1,13 +1,13 @@
-# F21 · ⚪ Minor · /limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented
+# F21: /limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented
 
 | | |
 |---|---|
-| **Severity** | ⚪ Minor |
+| **Severity** | Minor |
 | **Component** | Evidence API `/limits` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F21` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:02:07 UTC · feedback id `3ebfdb32-928f-4c8d-a059-6198fec5efd1` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -27,4 +27,4 @@ document the window semantics (rolling from first reward vs UTC day) and return 
 Run `node audit/repro/repro.mjs --only F21`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

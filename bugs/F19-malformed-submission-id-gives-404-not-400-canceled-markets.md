@@ -1,13 +1,13 @@
-# F19 · ⚪ Minor · Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state
+# F19: Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state
 
 | | |
 |---|---|
-| **Severity** | ⚪ Minor |
+| **Severity** | Minor |
 | **Component** | Evidence API |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F19` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:02:04 UTC · feedback id `fa29d05a-1aeb-4bad-b9fb-dd953ecedaae` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -27,4 +27,4 @@ GET /v1/submissions/not-a-real-id -> 404 'Submission not found.' (req 0398d248-5
 Run `node audit/repro/repro.mjs --only F19`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

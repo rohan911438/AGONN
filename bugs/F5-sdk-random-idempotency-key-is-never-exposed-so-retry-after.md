@@ -1,13 +1,13 @@
-# F5 · 🟠 Medium · SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: "SDK sets one for you")
+# F5: SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: "SDK sets one for you")
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK `EvidenceClient.submitEvidence` |
 | **Feedback area** | `api` |
 | **Evidence type** | Source + docs |
 | **Automated repro** | `node audit/repro/repro.mjs --only F5` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:13 UTC · feedback id `e2aeb1b5-9d78-4f2f-b076-f7b2a7874c6b` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:13 UTC · feedback id `e2aeb1b5-9d78-4f2f-b076-f7b2a7874c6b` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -39,4 +39,4 @@ generate the key before the request and attach it to every outcome (err.idempote
 Run `node audit/repro/repro.mjs --only F5`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

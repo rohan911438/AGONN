@@ -20,22 +20,22 @@ function sections(text) {
 const nice = { WHAT: "What happens", MORE: "Additional evidence", "WHY IT MATTERS": "Why it matters", IMPACT: "Impact", REPRO: "Reproduce (manual)", EXPECTED: "Expected", ACTUAL: "Actual",
   FIX: "Recommended fix", "FIX / HARDENING": "Recommended fix", "REAL TRIGGER": "Real-world trigger", Order: "Validation order" };
 const index = [];
-for (const d of drafts) {
+for (const d of drafts.filter((x) => /^F\d+$/.test(x.id))) {
   const m = meta[d.id]; const file = `${d.id}-${slug(d.title)}.md`; const s = sent[d.id];
   const md = [
-    `# ${d.id} · ${icon[m.sev]} ${m.sev} · ${d.title}`, "",
+    `# ${d.id}: ${d.title}`, "",
     `| | |`, `|---|---|`,
-    `| **Severity** | ${icon[m.sev]} ${m.sev} |`, `| **Component** | ${m.comp} |`, `| **Feedback area** | \`${d.area}\` |`,
+    `| **Severity** | ${m.sev} |`, `| **Component** | ${m.comp} |`, `| **Feedback area** | \`${d.area}\` |`,
     `| **Evidence type** | ${m.ev} |`,
     `| **Automated repro** | ${m.auto ? `\`node audit/repro/repro.mjs --only ${d.id}${["F2", "F18", "F32"].includes(d.id) ? " --submit" : ""}${d.id === "F10" ? "\` (needs `DELPHI_TESTNET_KEY`)" : "`"}` : "Manual (see below)"} |`,
-    `| **Reported to Delphi** | ${s ? `✅ ${s.at.replace("T", " ").slice(0, 19)} UTC · feedback id \`${s.reply.id}\`` : "⏳ scheduled (day 2 batch)"} |`,
+    `| **Reported to Delphi** | ${s ? `Yes, ${s.at.replace("T", " ").slice(0, 19)} UTC · feedback id \`${s.reply.id}\`` : "Not yet (queued)"} |`,
     `| **Found by** | AGONN audit · BROTHERHOOD |`, "",
     ...sections(d.text).flatMap(([k, v]) => [`## ${nice[k] || k}`, "", k === "REPRO" ? "```bash\n" + (m.reproBash || v) + "\n```" : v.replace(/\n/g, "  \n"), ""]),
     `## How to stop this from being exploited`, "", ...m.prevent.map((p) => `- ${p}`), "",
     `## Verify the fix`, "", m.auto
       ? `Run \`node audit/repro/repro.mjs --only ${d.id}\`. After a correct fix it prints **FIXED / not reproduced**.`
       : `Repeat the manual reproduction above; the expected behaviour should now hold.`, "",
-    `---`, `[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)`, "",
+    `---`, `[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)`, "",
   ].join("\n");
   writeFileSync(new URL(file, outDir), md);
   index.push({ id: d.id, sev: m.sev, title: d.title, file, comp: m.comp, ev: m.ev, sent: s?.reply?.id || null });

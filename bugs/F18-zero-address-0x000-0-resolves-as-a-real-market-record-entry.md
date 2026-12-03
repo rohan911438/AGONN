@@ -1,13 +1,13 @@
-# F18 · 🟡 Low · Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information')
+# F18: Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information')
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Market registry |
 | **Feedback area** | `markets` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F18 --submit` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:12 UTC · feedback id `a600bd01-3cac-43e6-83d9-891e33c2d09d` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ find and remove the placeholder row; reject 0x0 at validation; make sure unset a
 Run `node audit/repro/repro.mjs --only F18`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

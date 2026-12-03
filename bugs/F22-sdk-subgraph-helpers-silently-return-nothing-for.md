@@ -1,13 +1,13 @@
-# F22 · 🟠 Medium · SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses
+# F22: SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK `SubgraphClient` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE (public subgraph) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F22` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:33 UTC · feedback id `3f11cfdd-2df2-433f-aef5-7c51c48003c6` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:33 UTC · feedback id `3f11cfdd-2df2-433f-aef5-7c51c48003c6` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -39,4 +39,4 @@ in every SDK subgraph helper, validate ^0x[0-9a-fA-F]{40}$ and call .toLowerCase
 Run `node audit/repro/repro.mjs --only F22`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

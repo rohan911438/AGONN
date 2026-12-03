@@ -1,13 +1,13 @@
-# F15 · 🔴 High · Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account)
+# F15: Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account)
 
 | | |
 |---|---|
-| **Severity** | 🔴 High |
+| **Severity** | High |
 | **Component** | Evidence API infrastructure (rate limiting) |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE (3 reproductions) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F15` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:10 UTC · feedback id `e9304f6d-18d4-4301-a3ec-115090283d50` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:10 UTC · feedback id `e9304f6d-18d4-4301-a3ec-115090283d50` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -47,4 +47,4 @@ keep read counters in a shared atomic store keyed by account (Redis INCR+EXPIRE 
 Run `node audit/repro/repro.mjs --only F15`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

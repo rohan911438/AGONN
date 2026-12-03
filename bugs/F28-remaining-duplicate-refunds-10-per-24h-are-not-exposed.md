@@ -1,13 +1,13 @@
-# F28 · 🟠 Medium · Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot
+# F28: Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API `GET /limits` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F28` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:51 UTC · feedback id `65e4123e-10ed-4ab0-99e8-3559e1984ec6` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:51 UTC · feedback id `65e4123e-10ed-4ab0-99e8-3559e1984ec6` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -38,4 +38,4 @@ add duplicateRefundsLeft and duplicateRefundsResetAt to /limits (and to the spec
 Run `node audit/repro/repro.mjs --only F28`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

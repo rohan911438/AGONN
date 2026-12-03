@@ -1,13 +1,13 @@
-# F12 · 🟠 Medium · 'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently
+# F12: 'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API auth / access sync |
 | **Feedback area** | `keys` |
 | **Evidence type** | LIVE |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:58 UTC · feedback id `acf1666a-b79f-46ce-8674-65213f29fc01` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:58 UTC · feedback id `acf1666a-b79f-46ce-8674-65213f29fc01` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -38,4 +38,4 @@ register a new wallet, then call /v1/limits within the first minutes.
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

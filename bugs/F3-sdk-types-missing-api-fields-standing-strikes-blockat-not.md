@@ -1,13 +1,13 @@
-# F3 · 🟠 Medium · SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum
+# F3: SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK types |
 | **Feedback area** | `api` |
 | **Evidence type** | Source + spec |
 | **Automated repro** | `node audit/repro/repro.mjs --only F3` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:14 UTC · feedback id `22edacfe-0ec3-405e-9470-797f01bfb063` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:14 UTC · feedback id `22edacfe-0ec3-405e-9470-797f01bfb063` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ generate the SDK types from openapi.json in CI (e.g. openapi-typescript) and fai
 Run `node audit/repro/repro.mjs --only F3`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

@@ -1,13 +1,13 @@
-# F23 · 🔴 High · FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets
+# F23: FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets
 
 | | |
 |---|---|
-| **Severity** | 🔴 High |
+| **Severity** | High |
 | **Component** | SDK presets / Subgraph / Docs |
 | **Feedback area** | `docs` |
 | **Evidence type** | LIVE (public subgraph) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F23` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:07 UTC · feedback id `ab739d17-e274-4d13-9aeb-66efe60f5209` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:07 UTC · feedback id `ab739d17-e274-4d13-9aeb-66efe60f5209` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -43,4 +43,4 @@ publish the gateway/factory/subgraph indexing competition markets and add a comp
 Run `node audit/repro/repro.mjs --only F23`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

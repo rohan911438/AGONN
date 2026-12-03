@@ -1,13 +1,13 @@
-# F30 · 🟡 Low · Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create
+# F30: Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Feedback limits |
 | **Feedback area** | `other` |
 | **Evidence type** | Docs (not tested) |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:26 UTC · feedback id `72256260-ea3e-4187-ad5a-1131680d5d3b` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -28,4 +28,4 @@ key the feedback cap by wallet/account like the other limits; optionally de-dupl
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

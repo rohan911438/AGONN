@@ -1,13 +1,13 @@
-# F24 · 🟠 Medium · SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data)
+# F24: SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data)
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK `SubgraphClient`, starter TUI |
 | **Feedback area** | `api` |
 | **Evidence type** | Source |
 | **Automated repro** | `node audit/repro/repro.mjs --only F24` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:49 UTC · feedback id `482e1c67-f834-4cad-9117-68106b688f19` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:49 UTC · feedback id `482e1c67-f834-4cad-9117-68106b688f19` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -39,4 +39,4 @@ use GraphQL variables (query($m: Bytes!, $first: Int!){ gatewayBuys(first:$first
 Run `node audit/repro/repro.mjs --only F24`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

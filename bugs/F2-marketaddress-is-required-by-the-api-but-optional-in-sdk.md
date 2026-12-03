@@ -1,13 +1,13 @@
-# F2 · 🟠 Medium · marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket)
+# F2: marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket)
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK `SubmitEvidenceParams` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE + source |
 | **Automated repro** | `node audit/repro/repro.mjs --only F2 --submit` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:12 UTC · feedback id `9c8cd9f0-3789-4d4e-baae-c449666013ae` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:12 UTC · feedback id `9c8cd9f0-3789-4d4e-baae-c449666013ae` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ make marketAddress required in the type and validate it client-side.
 Run `node audit/repro/repro.mjs --only F2`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

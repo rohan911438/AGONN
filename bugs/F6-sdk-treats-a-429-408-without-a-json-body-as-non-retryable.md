@@ -1,13 +1,13 @@
-# F6 · 🟡 Low · SDK treats a 429/408 without a JSON body as non-retryable 'server_error'
+# F6: SDK treats a 429/408 without a JSON body as non-retryable 'server_error'
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | SDK error handling |
 | **Feedback area** | `api` |
 | **Evidence type** | Source |
 | **Automated repro** | `node audit/repro/repro.mjs --only F6` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:22 UTC · feedback id `c2ec84d9-60cd-4c89-ba3d-17be17e87dd4` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ treat 408/425/429 (and 502/503/504) as retryable regardless of body; map a body-
 Run `node audit/repro/repro.mjs --only F6`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

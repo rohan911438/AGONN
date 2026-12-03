@@ -1,13 +1,13 @@
-# F26 · 🟠 Medium · SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security)
+# F26: SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security)
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK `TokenClient` / starter `buy-shares.ts` |
 | **Feedback area** | `other` |
 | **Evidence type** | Source + on-chain |
 | **Automated repro** | `node audit/repro/repro.mjs --only F26` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:46 UTC · feedback id `2e56db76-7275-4074-a6f6-762c86eaa6cc` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:46 UTC · feedback id `2e56db76-7275-4074-a6f6-762c86eaa6cc` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -34,4 +34,4 @@ default to exactly minimumAmount (or maxTokensIn); require an explicit approveAm
 Run `node audit/repro/repro.mjs --only F26`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

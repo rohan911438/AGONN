@@ -220,6 +220,38 @@ const checks = {
     const after = await api("/submissions");
     return { bug: [a, b, c].every((s) => s.includes("invalid_request/marketAddress")), evidence: `closed: ${a} || not-open(0x0): ${b} || missing: ${c} || stored afterwards: ${after.json?.items?.length ?? "?"} items` };
   },
+  async F34() { // per-account responses: no Cache-Control: no-store, Vary without auth headers
+    needKey(); const out = [];
+    for (const p of ["/limits", "/submissions?limit=1"]) {
+      const res = await fetch(API + p, { headers: { ...AGENT, "X-API-Key": KEY }, signal: AbortSignal.timeout(25000) }); await res.text();
+      out.push({ p, status: res.status, cc: res.headers.get("cache-control"), vary: res.headers.get("vary") || "", cf: res.headers.get("cf-cache-status") });
+    }
+    const bug = out.every((o) => o.status === 200 && !/no-store|private/i.test(o.cc || "") && !/authorization|x-api-key/i.test(o.vary));
+    return { bug, evidence: out.map((o) => `${o.p} ${o.status} cache-control=${o.cc ?? "none"} vary="${o.vary.slice(0, 40)}…" cf-cache-status=${o.cf}`).join(" | ") };
+  },
+  async F35() { // competition markets belong to an undocumented factory/gateway; SDK presets reject them
+    const pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+    const call = async (to, data) => { const r = await http(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] }) }); return r.json?.error ? "REVERT" : r.json?.result; };
+    const ms = (await markets()).map((m) => m.address);
+    const F = { "SDK mainnet factory 0x9C73": "0x9C73417f79a1361c6aF9Bd828343badEE1b84936", "legacy factory 0x4596": "0x4596d847eA56DCf9A37944c13793Af802Fc5D1eC", "competition factory 0x1819": "0x1819a2aeeb96da9ba1c5262a5c82b6f9c347f99c" };
+    const owns = {};
+    for (const [n, f] of Object.entries(F)) { owns[n] = 0; for (const m of ms) { const r = await call(f, "0x1ee21772" + pad(m)); if (r && r !== "REVERT" && BigInt(r) === 1n) owns[n]++; } }
+    const probe = ms[0]; const sdkGw = await call(GATEWAY, "0xd4dfadbf" + pad(probe)); const compGw = await call("0x7fd914d05d1fe4fa3ec84e2cd1d81be6cbe03747", "0xd4dfadbf" + pad(probe));
+    const presets = src("client/DelphiClient.js"); const documented = /7fd914d05d1fe4fa3ec84e2cd1d81be6cbe03747/i.test(presets) || /1819a2aeeb96da9ba1c5262a5c82b6f9c347f99c/i.test(presets);
+    const bug = owns["competition factory 0x1819"] === ms.length && owns["SDK mainnet factory 0x9C73"] === 0 && !documented;
+    return { bug, evidence: `${Object.entries(owns).map(([n, c]) => `${n}: ${c}/${ms.length}`).join(" · ")} | getMarket(${probe.slice(0, 10)}) SDK gateway -> ${sdkGw === "REVERT" ? "REVERT" : "ok"}, 0x7fd9 -> ${compGw === "REVERT" ? "REVERT" : "ok"} | in SDK presets: ${documented}` };
+  },
+  async F36() { // settlement: payout in the same tx as the relayer's result; oracle hub owner is an EOA
+    const HUB = "0x91313c352bdb8f6527eda20110a0eb5c77459c4a", TX = "0x3468f76553d26918b57cd01cf3ff7d9cb27fed674f8e0266c07221b8d5567f6d";
+    const owner = "0x" + (await rpc("eth_call", [{ to: HUB, data: "0x8da5cb5b" }, "latest"])).slice(26);
+    const ownerCode = await rpc("eth_getCode", [owner, "latest"]);
+    const tx = await rpc("eth_getTransactionByHash", [TX]); const rc = await rpc("eth_getTransactionReceipt", [TX]);
+    const fromCode = await rpc("eth_getCode", [tx.from, "latest"]);
+    const payouts = rc.logs.filter((l) => l.address.toLowerCase() === USDCE.toLowerCase() && l.topics[0].startsWith("0xddf252ad")).length;
+    const hubLog = rc.logs.some((l) => l.address.toLowerCase() === HUB);
+    const bug = ownerCode === "0x" && fromCode === "0x" && payouts > 0 && hubLog;
+    return { bug, evidence: `hub owner ${owner} code=${ownerCode === "0x" ? "none (EOA)" : "contract"} | result tx ${TX.slice(0, 12)}… from ${tx.from} (${fromCode === "0x" ? "EOA" : "contract"}) calldata ${(tx.input.length - 2) / 2} bytes → same tx: hub event=${hubLog}, USDC.e transfers=${payouts}` };
+  },
 };
 
 // ─── Runner ─────────────────────────────────────────────────────────────────────────────

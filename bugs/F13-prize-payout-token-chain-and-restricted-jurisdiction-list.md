@@ -1,13 +1,13 @@
-# F13 · 🟡 Low · Prize payout token/chain and restricted-jurisdiction list not defined
+# F13: Prize payout token/chain and restricted-jurisdiction list not defined
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Docs / ToS |
 | **Feedback area** | `docs` |
 | **Evidence type** | Docs |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:48 UTC · feedback id `ec22d90c-88a9-43a2-b1c8-f0564bd3bfa3` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ state the prize token, chain and destination wallet; link the jurisdiction list 
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

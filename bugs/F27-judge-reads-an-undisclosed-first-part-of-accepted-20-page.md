@@ -1,13 +1,13 @@
-# F27 · 🔴 High · Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield
+# F27: Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield
 
 | | |
 |---|---|
-| **Severity** | 🔴 High |
+| **Severity** | High |
 | **Component** | Judging / Evidence API |
 | **Feedback area** | `judging` |
 | **Evidence type** | Docs + spec |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:04 UTC · feedback id `b3560dce-1b01-4de3-b748-31984a71797f` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:04 UTC · feedback id `b3560dce-1b01-4de3-b748-31984a71797f` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -48,4 +48,4 @@ silent truncation of unknown size after the input is accepted.
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

@@ -1,13 +1,13 @@
-# F10 · 🟠 Medium · Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice
+# F10: Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API auth |
 | **Feedback area** | `keys` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F10` (needs `DELPHI_TESTNET_KEY`) |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:00 UTC · feedback id `6754ddaa-fb21-4b4b-943f-5776efa5f0c4` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:00 UTC · feedback id `6754ddaa-fb21-4b4b-943f-5776efa5f0c4` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ distinct codes: wrong_network_key, invalid_key, no_delphi_account. Saying a key 
 Run `node audit/repro/repro.mjs --only F10`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

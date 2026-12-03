@@ -1,13 +1,13 @@
-# F17 · 🟠 Medium · Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope
+# F17: Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API routing |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F17` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:03 UTC · feedback id `efd6fa80-e8f5-4a44-83d2-152847619b44` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:03 UTC · feedback id `efd6fa80-e8f5-4a44-83d2-152847619b44` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -38,4 +38,4 @@ add a catch-all route (e.g. app/v1/[...slug]/route.ts) returning 404 {"error":{"
 Run `node audit/repro/repro.mjs --only F17`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

@@ -3,3 +3,5 @@ node_modules/
 audit/vendor/
 evidence-log.jsonl
 .claude/
+agent/notes/
+agent/STATUS.md

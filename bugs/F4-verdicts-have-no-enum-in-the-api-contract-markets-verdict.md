@@ -1,13 +1,13 @@
-# F4 · 🟡 Low · Verdicts have no enum in the API contract (markets[].verdict is free string)
+# F4: Verdicts have no enum in the API contract (markets[].verdict is free string)
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | API contract |
 | **Feedback area** | `api` |
 | **Evidence type** | Spec |
 | **Automated repro** | `node audit/repro/repro.mjs --only F4` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:19 UTC · feedback id `91d1d254-d993-45c2-96ee-73f47c273b81` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ add an enum to the spec and a union type in the SDK; treat new values as a versi
 Run `node audit/repro/repro.mjs --only F4`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

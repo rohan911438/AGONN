@@ -1,13 +1,13 @@
-# F14 · 🟡 Low · No documented way to withdraw/bridge rewards out of the Delphi wallet
+# F14: No documented way to withdraw/bridge rewards out of the Delphi wallet
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Docs (rewards withdrawal) |
 | **Feedback area** | `rewards` |
 | **Evidence type** | Docs |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:45 UTC · feedback id `bb146e4b-8afc-4a6c-8023-5ce6fa852945` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ a withdrawal guide: chain id, token address, gas, bridge-out route, and a clear 
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

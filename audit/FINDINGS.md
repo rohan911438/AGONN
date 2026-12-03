@@ -343,3 +343,34 @@ submit slot and store nothing". Note: a check on market `0xc7f86bbf…` that ret
 - [ ] Is the `Idempotency-Key` honored when the body differs (should be 409 `idempotency_conflict`)?
 - [ ] entry-state for a market whose cutoff has passed: is `reason` `closed` or `not_open`?
 - [ ] Note the agent-experience gaps AGON runs into (what it couldn't do).
+
+---
+# Round 5: deep research (2026-12-02 →)
+
+## F34. [LOW, hardening] Per-account API responses have no `Cache-Control: no-store` and don't `Vary` on auth: live, 2026-12-02 14:25 UTC
+- `GET /v1/limits`, `/v1/terms`, `/v1/submissions?limit=1` with a valid key: `200`, **no `Cache-Control`**, `Vary: rsc, next-router-state-tree, …` (Next.js values only, no `Authorization` / `X-API-Key`), `cf-cache-status: DYNAMIC`.
+- Today Cloudflare doesn't cache them, so **nothing leaks now**. But the API also accepts `X-API-Key`. RFC 9111 §3.5 only stops shared caches storing responses to requests carrying `Authorization`; a request authenticated with `X-API-Key` gets no such protection. One "Cache Everything" page rule, a corporate proxy, or a future CDN change could then serve one account's `/limits` or `/submissions` (strikes, tier, submission notes) to another account.
+- Also checked, **OK**: no `Access-Control-Allow-Origin` on any API or feedback response (browsers can't read the API cross-origin), plus HSTS preload, `nosniff`, `X-Frame-Options: DENY` and `frame-ancestors 'none'`.
+- Fix: send `Cache-Control: private, no-store` on every authenticated `/v1` response and add `Vary: Authorization, X-API-Key`; add a CDN rule that bypasses the cache for `/v1/*`.
+
+## F35. [MEDIUM] All 73 competition markets live on an undocumented third deployment; the SDK silently routes them to the wrong gateway: LIVE (on-chain, read-only), 2026-12-02 ~15:30 UTC
+- `marketProxyExists(m)` over all 73 markets: SDK mainnet factory `0x9C73…4936` 0/73 · legacy factory `0x4596…D1eC` 0/73 · **undocumented factory `0x1819a2ae…f99c` 73/73** (clones of implementation `0x7ea7…bd3b`).
+- Its gateway is **`0x7fd914d0…3747`** (owner timelock `0xe7d8…5e3a`, `oracleRelayer` `0x2c21…5ac2`). `getMarket(0x94dbba7c)`: `0x7fd9` OK · SDK `0x982a` **REVERT `0x07f191fa`** · legacy `0x4e4e` REVERT.
+- These addresses appear nowhere in the SDK presets, README, SKILL.md, reference/* or SECURITY.md.
+- SDK `resolveGateways()` (`DelphiClient.js:263-308`) falls back to `defaultGateway` for unclaimed markets (not cached), so every SDK call on a competition market with `network:"mainnet"` reverts with an undecoded error.
+- This is also the root cause of F23.
+- Fix: add a competition mainnet preset; throw instead of defaulting; decode errors; update SECURITY.md scope.
+
+## F36. [MEDIUM, trust/design] Settlement result posted by one relayer EOA with no on-chain proof and paid out in the same tx; oracle hub owned by an EOA (no timelock): LIVE (on-chain, read-only)
+- Market `0x94dbba7c`:
+  - blk 18631333: EOA `0x4614…7c64` calls `resolveMarket` on gateway `0x7fd9`.
+  - blk 18631711 (+12.5 min): EOA **`0xddec…b332`** calls hub `0x9131…9c4a` `0xdf9f82eb`. The result `(1, [3 UUIDs], "API task executed successfully")` carries no signature or proof, and settlement plus USDC.e payouts happen **in the same tx** (`0x3468f765…7f6d`).
+- Hub `0x9131`: EIP-1967 proxy, impl `0x69bd…e182`, **`owner()` = EOA `0x6180…14f0`**, no timelock.
+- The gateway (`0xe7d8`) and adapter (`0x2c21`→owner `0x9f0e`) are 3-day TimelockControllers, each with a **single EOA proposer and canceller** (`0xd3a5…a45e`, `0xd3b7…2954`) and an open executor.
+- Verified OK (eth_call simulation): `failMarket` is access-controlled; `resolveMarket` is gated on close time; settled markets can't be re-resolved.
+- Impact: one key (relayer or hub owner) can decide any competition outcome and move funds irreversibly, with no dispute window.
+
+## Erratum for F26 (sent): markets are immutable EIP-1167 clones (45-byte code → impl `0x7ea7…bd3b`, no EIP-1967/beacon slots), NOT upgradeable proxies
+- The "one bad upgrade" wording was wrong.
+- The rest of F26 stands (shared-implementation bug → every unlimited allowance exposed).
+- Correction drafted as `F26c` (day 3).

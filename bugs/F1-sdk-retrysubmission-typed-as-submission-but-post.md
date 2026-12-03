@@ -1,13 +1,13 @@
-# F1 · 🟠 Medium · SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId}
+# F1: SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId}
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | SDK types |
 | **Feedback area** | `api` |
 | **Evidence type** | Source + spec |
 | **Automated repro** | `node audit/repro/repro.mjs --only F1` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:22 UTC · feedback id `7687c7d1-4a65-47dd-9f7c-890522f3617e` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:22 UTC · feedback id `7687c7d1-4a65-47dd-9f7c-890522f3617e` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -38,4 +38,4 @@ type it EvidenceResult<{id: string; requestId: string}> or have the SDK follow u
 Run `node audit/repro/repro.mjs --only F1`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

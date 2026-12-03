@@ -1,13 +1,13 @@
-# F16 · 🟠 Medium · GET /submissions?market=<malformed> returns 200 [], so "already submitted?" checks silently pass
+# F16: GET /submissions?market=<malformed> returns 200 [], so "already submitted?" checks silently pass
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API `GET /submissions` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F16` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:27 UTC · feedback id `09f2eab1-472d-4ed8-ab54-01cf569b04ba` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:27 UTC · feedback id `09f2eab1-472d-4ed8-ab54-01cf569b04ba` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -39,4 +39,4 @@ validate market (^0x[0-9a-fA-F]{40}$ else 400 invalid_request field:market); ret
 Run `node audit/repro/repro.mjs --only F16`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

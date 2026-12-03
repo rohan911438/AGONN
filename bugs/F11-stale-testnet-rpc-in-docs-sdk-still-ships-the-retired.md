@@ -1,13 +1,13 @@
-# F11 · ⚪ Minor · Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset
+# F11: Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset
 
 | | |
 |---|---|
-| **Severity** | ⚪ Minor |
+| **Severity** | Minor |
 | **Component** | Docs / SDK presets |
 | **Feedback area** | `docs` |
 | **Evidence type** | Source |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:54 UTC · feedback id `f89d5f7d-93a7-4bdd-8071-eb9ab0940f7b` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -27,4 +27,4 @@ update the doc; remove the preset or make it throw 'network retired' at construc
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

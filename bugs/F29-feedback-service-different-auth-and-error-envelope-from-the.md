@@ -1,13 +1,13 @@
-# F29 · 🟠 Medium · Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client
+# F29: Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Feedback service |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE |
 | **Automated repro** | `node audit/repro/repro.mjs --only F29` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:08:06 UTC · feedback id `1a6938a7-c99c-429f-b97c-394e27bb7186` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:08:06 UTC · feedback id `1a6938a7-c99c-429f-b97c-394e27bb7186` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -32,4 +32,4 @@ accept both auth headers; use the shared error envelope with requestId; add send
 Run `node audit/repro/repro.mjs --only F29`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

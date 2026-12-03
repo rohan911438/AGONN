@@ -1,13 +1,13 @@
-# F7 · 🟠 Medium · Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining
+# F7: Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Rewards accounting / markets.json |
 | **Feedback area** | `rewards` |
 | **Evidence type** | LIVE (public data) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F7` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:25 UTC · feedback id `ca6e29cf-45b5-4a73-9dd2-28ac408721a7` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:25 UTC · feedback id `ca6e29cf-45b5-4a73-9dd2-28ac408721a7` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -43,4 +43,4 @@ release voided rewards and unused settlement reservations to potsRemaining; publ
 Run `node audit/repro/repro.mjs --only F7`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

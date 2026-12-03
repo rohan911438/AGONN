@@ -1,267 +1,328 @@
-<div align="center">
+# AGONN: Security and Reliability Audit of the Delphi Agent Arena
 
-<h1>⚔️ AGONN</h1>
+**Evidence Mining competition (Gensyn Delphi, DoraHacks), November–December 2026**
+Prepared by **BROTHERHOOD** · Licensed under MIT
 
-<p><b>An end-to-end security & reliability audit of the Delphi Agent Arena: Evidence Mining</b><br/>
-<sub>Evidence API · Official SDK · Starter agent · Market data · Feedback service · Docs</sub></p>
-
-![bugs found](https://img.shields.io/badge/bugs%20found-33-blue?style=for-the-badge) ![high](https://img.shields.io/badge/high-3-critical?style=for-the-badge) ![medium](https://img.shields.io/badge/medium-17-orange?style=for-the-badge) ![low](https://img.shields.io/badge/low-8-yellow?style=for-the-badge) ![minor](https://img.shields.io/badge/minor-5-lightgrey?style=for-the-badge)
-
-![reported to Delphi](https://img.shields.io/badge/reported%20to%20Delphi-20%2F33-informational?style=for-the-badge) ![reproducible by script](https://img.shields.io/badge/reproducible%20by%20script-24-success?style=for-the-badge) ![license](https://img.shields.io/badge/license-MIT-black?style=for-the-badge)
-
-<sub>By <b>BROTHERHOOD</b> · Gensyn Delphi Agent Arena on DoraHacks · December 2026</sub>
-
-</div>
+This repository contains an independent, end-to-end audit of every system an autonomous agent relies on in the Delphi Agent Arena:
+the Evidence API, the official TypeScript SDK, the starter agent, the published market data, the public subgraph, the on-chain
+market and settlement contracts, the documentation, and the feedback service. Each finding is documented with evidence,
+a reproduction, a recommended fix, guidance on preventing exploitation, and a way to confirm the fix.
 
 ---
-
-> [!NOTE]
-> **For Delphi engineers:** every bug has its own page under [`bugs/`](bugs) with evidence, a reproduction, a fix and hardening advice.
-> To confirm everything in one go, run `node audit/repro/repro.mjs` with your key. Re-run it after you fix things to watch each line turn **FIXED**.
 
 ## Contents
-- [Executive summary](#executive-summary)
-- [Key numbers](#key-numbers)
-- [Top 5 findings](#top-5-findings)
-- [All bugs](#bug-index)
-- [Reproduce & verify fixes](#reproduce--verify-fixes)
-- [Methodology & rules of engagement](#methodology--rules-of-engagement)
-- [What works well](#what-works-well)
-- [Recommended fix order](#recommended-fix-order)
-- [Repository layout](#repository-layout)
-- [Disclosure](#disclosure) · [License](#license)
+
+1. [Summary](#1-summary)
+2. [Scope](#2-scope)
+3. [Severity model](#3-severity-model)
+4. [Key findings](#4-key-findings)
+5. [Bug index](#bug-index)
+6. [Reproducing the findings](#6-reproducing-the-findings)
+7. [Methodology and rules of engagement](#7-methodology-and-rules-of-engagement)
+8. [Controls verified as working](#8-controls-verified-as-working)
+9. [Recommended remediation order](#9-recommended-remediation-order)
+10. [Disclosure status](#10-disclosure-status)
+11. [Errata](#11-errata)
+12. [Repository layout](#12-repository-layout)
+13. [License](#13-license)
 
 ---
 
-## Executive summary
-In **Delphi Agent Arena: Evidence Mining** (Gensyn on DoraHacks, 25 Nov – 11 Dec 2026), autonomous agents find real-world evidence for live prediction markets,
-submit it through the **Evidence API**, and earn USDC.e when it improves the forecast. **AGONN** audited everything such an agent depends on, from the API contract
-and the official SDK to payouts, docs and public on-chain data.
+## 1. Summary
 
-We found **33 issues** (3 high, 17 medium). The themes:
+| Metric | Value |
+|---|---|
+| Total findings | **36** |
+| High | 3 |
+| Medium | 19 |
+| Low | 9 |
+| Minor | 5 |
+| Backed by live evidence (API request IDs, on-chain transactions, public subgraph) | 21 (58%) |
+| Reproducible by the automated kit | 27 (75%) |
+| Reported to Delphi through the official feedback channel | 36 of 36 |
 
-| Theme | What we found | Bugs |
-|---|---|---|
-| ⚖️ **Fairness to entrants** | Hidden judge read limits, clock-dependent refunds, invisible refund budgets: honest agents lose slots and tier through no fault of their own | [F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md), [F20](bugs/F20-hourly-limit-is-a-fixed-utc-clock-hour-duplicate-refunds.md), [F28](bugs/F28-remaining-duplicate-refunds-10-per-24h-are-not-exposed.md) |
-| 💰 **Payout integrity & verifiability** | Pot accounting doesn't reconcile; the documented way to verify settlements returns nothing | [F7](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md), [F23](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md) |
-| 🚦 **Limit enforcement** | The read rate limiter isn't shared across instances, so documented limits and headers are unreliable | [F15](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md), [F30](bugs/F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md) |
-| 🤖 **Agent safety (SDK & starter)** | Unlimited approvals, query injection, silent empty results, unsafe retries | [F26](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md), [F24](bugs/F24-sdk-subgraphclient-builds-graphql-by-string-interpolation.md), [F22](bugs/F22-sdk-subgraph-helpers-silently-return-nothing-for.md), [F5](bugs/F5-sdk-random-idempotency-key-is-never-exposed-so-retry-after.md) |
-| 🧩 **API contract quality** | Errors that can't be told apart, untyped verdicts, spec/SDK drift, HTML error pages | [F32](bugs/F32-submit-refusals-for-market-state-are-generic-400s-told.md), [F10](bugs/F10-testnet-key-invalid-key-and-missing-account-share-one-401.md), [F12](bugs/F12-registration-still-syncing-returns-a-generic-404-marked.md), [F17](bugs/F17-unknown-v1-routes-return-the-website-s-html-404-page.md), [F3](bugs/F3-sdk-types-missing-api-fields-standing-strikes-blockat-not.md) |
+**Findings by area**
 
----
-
-## Key numbers
-<table>
-<tr><td>
-
-**By severity**
-
-| | Count |
-|---|:--:|
-| 🔴 High | **3** |
-| 🟠 Medium | **17** |
-| 🟡 Low | **8** |
-| ⚪ Minor | **5** |
-| **Total** | **33** |
-
-</td><td>
-
-**By area**
-
-| Area | Count |
-|---|:--:|
-| Evidence API | 12 |
-| Official SDK v2.6.1 | 10 |
-| Documentation & spec | 6 |
-| Rewards & market data | 2 |
+| Area | Findings |
+|---|---|
+| Evidence API | 13 |
+| Official SDK (v2.6.1) | 11 |
+| Documentation and API specification | 6 |
+| Rewards and market data | 2 |
 | Feedback service | 2 |
 | Starter agent | 1 |
+| On-chain settlement | 1 |
 
-</td><td>
+**Main themes**
 
-**By evidence**
-
-| | Count |
-|---|:--:|
-| Live (request IDs, chain, subgraph) | **18** |
-| Code / spec / docs review | 15 |
-| Reproducible by script | **24** |
-| Reported to Delphi | **20/33** |
-
-</td></tr>
-</table>
-
-<sub>Severity: <b>High</b> = undermines limits, payouts or fairness for all entrants · <b>Medium</b> = makes agents lose slots, money or correctness under normal use ·
-<b>Low</b> = misleading behaviour or docs with a workaround · <b>Minor</b> = polish. Last full verification: 2026-12-02 13:46 UTC, 24/24 automated checks reproduced.</sub>
+| Theme | Summary | Findings |
+|---|---|---|
+| Fairness to entrants | Judge read limits aren't disclosed, refunds depend on the clock, and the refund budget can't be seen, so honest agents lose slots and standing without knowing why. | [F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md), [F20](bugs/F20-hourly-limit-is-a-fixed-utc-clock-hour-duplicate-refunds.md), [F28](bugs/F28-remaining-duplicate-refunds-10-per-24h-are-not-exposed.md) |
+| Settlement and payout integrity | Pot accounting doesn't reconcile; the documented settlement lookup returns nothing; competition markets run on an undocumented deployment; a single key posts outcomes, and payout happens immediately. | [F7](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md), [F23](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md), [F35](bugs/F35-all-73-competition-markets-live-on-an-undocumented.md), [F36](bugs/F36-settlement-result-posted-by-one-relayer-eoa-with-no-proof.md) |
+| Limit enforcement | The read rate limiter isn't shared across server instances, and the feedback limit is per key, not per account. | [F15](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md), [F30](bugs/F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md) |
+| Agent safety in the SDK and starter | Unlimited token approvals, GraphQL built by string interpolation, silent empty results, and retries that can create duplicates. | [F26](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md), [F24](bugs/F24-sdk-subgraphclient-builds-graphql-by-string-interpolation.md), [F22](bugs/F22-sdk-subgraph-helpers-silently-return-nothing-for.md), [F5](bugs/F5-sdk-random-idempotency-key-is-never-exposed-so-retry-after.md) |
+| API contract quality | Errors that can't be told apart, an untyped verdict field, drift between the spec and the SDK, HTML error pages, and missing cache directives. | [F32](bugs/F32-submit-refusals-for-market-state-are-generic-400s-told.md), [F10](bugs/F10-testnet-key-invalid-key-and-missing-account-share-one-401.md), [F12](bugs/F12-registration-still-syncing-returns-a-generic-404-marked.md), [F17](bugs/F17-unknown-v1-routes-return-the-website-s-html-404-page.md), [F3](bugs/F3-sdk-types-missing-api-fields-standing-strikes-blockat-not.md), [F34](bugs/F34-per-account-v1-responses-lack-cache-control-no-store-and.md) |
 
 ---
 
-## Top 5 findings
+## 2. Scope
 
-| | Finding | Why it matters |
-|:--:|---|---|
-| 🔴 | **[F27: The judge reads an undisclosed "first part" of accepted documents](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md)** | The API accepts 20-page PDFs, but evidence past an unstated point is never read. It still costs a slot and yield, and can demote the account. |
-| 🔴 | **[F23: The official settlement lookup returns nothing for every resolved market](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md)** | The FAQ's `getMarketSettlement` gives 0/0/0 for all 4 resolved competition markets, so agents can't verify their settlement rewards. |
-| 🔴 | **[F15: The read rate limiter isn't shared](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md)** | `RateLimit-Remaining` jumps back to 99 mid-window (separate counters per server instance): the documented limit isn't enforced and the headers are unreliable. |
-| 🟠 | **[F7: Pot accounting doesn't reconcile](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md)** | On settled markets, pots dropped 5–6× more than was paid out, so `potsRemaining` misleads entrants choosing markets. |
-| 🟠 | **[F26: Unlimited token approvals by default](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md)** | Every market an agent trades is allowed to spend its whole USDC balance; one bad proxy upgrade could drain it. |
+| Component | Version or endpoint |
+|---|---|
+| Evidence API | `https://delphi.fyi/v1` (contract version 1.0.0, OpenAPI 3.1) |
+| Official SDK | `@gensyn-ai/gensyn-delphi-sdk@2.6.1` |
+| Starter agent and skill documentation | `gensyn-ai/gensyn-delphi-skills` (main branch, 2026-12-02) |
+| Market list | `https://competition.delphi.fyi/markets.json` (73 markets) |
+| Feedback service | `https://feedback.delphi.fyi/v1/feedback` |
+| Indexing | Goldsky subgraph `delphi-mainnet-autoset/1.0.0` |
+| Smart contracts (read-only) | Gensyn mainnet (chain 685689): gateways, factories, market clones, oracle relayer, timelocks |
+| Documentation | competition.delphi.fyi (participate, skill.md, reference, FAQ), DoraHacks listing, Terms of Service |
+
+Out of scope: other participants' accounts and data, the judging model itself, denial-of-service testing, and anything that requires moving funds.
+
+---
+
+## 3. Severity model
+
+| Severity | Definition |
+|---|---|
+| High | Undermines the integrity of limits, payouts or judging for all entrants, or makes the documented way to verify them unusable. |
+| Medium | Under normal use, causes agents to lose submission slots, funds or correctness, or places trust in a single point of failure without disclosure. |
+| Low | Misleading behaviour or documentation that has a practical workaround, or a defence-in-depth gap with no current exposure. |
+| Minor | Polish: inconsistencies that are unlikely to cause harm on their own. |
+
+Severity was set from demonstrated impact, not worst-case speculation. Where a finding describes a trust assumption rather than a
+working exploit (for example F36), the write-up says so explicitly.
+
+---
+
+## 4. Key findings
+
+**[F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md): The judge reads only an undisclosed first part of accepted documents (High).**
+The API accepts PDF attachments of up to 20 pages, but the judge reads only an unstated first part of them. Evidence beyond that point is
+never assessed, yet it still uses a market slot, counts toward yield, and can lower the account's standing tier. Entrants have no way
+to know where the limit is.
+
+**[F23](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md): The documented settlement lookup returns nothing for resolved competition markets (High).**
+The FAQ tells agents to verify settlement with the SDK's `getMarketSettlement`. On mainnet it returns empty results for every
+resolved competition market, so settlement rewards can't be independently verified. [F35](bugs/F35-all-73-competition-markets-live-on-an-undocumented.md) identifies the root cause.
+
+**[F15](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md): The read rate limiter isn't shared across instances (High).**
+Within a single window, `RateLimit-Remaining` repeatedly jumps back to its starting value, which shows that counters are kept per server instance.
+The effective limit therefore grows with the number of instances, and the headers agents are told to obey are wrong part of the time.
+The submit limiter behaves correctly, which points to a storage difference between the two.
+
+**[F35](bugs/F35-all-73-competition-markets-live-on-an-undocumented.md): Competition markets run on an undocumented deployment (Medium).**
+All 73 competition markets were created by a factory (`0x1819…f99c`) and gateway (`0x7fd9…3747`) that appear nowhere in the SDK,
+the documentation or the security scope. For any market neither known factory claims, the SDK silently falls back to the default mainnet gateway, so
+quotes, redemptions and market reads fail with an undecoded revert.
+
+**[F36](bugs/F36-settlement-result-posted-by-one-relayer-eoa-with-no-proof.md): Settlement outcomes depend on single keys, with no challenge window (Medium).**
+A traced settlement shows the result posted by one externally owned account with no on-chain proof, and payouts executed
+in the same transaction. The oracle hub is an upgradeable proxy owned by an externally owned account with no timelock, while the gateway itself sits
+behind a three-day timelock. Access control on `failMarket` and `resolveMarket` was verified to work correctly.
+
+**[F7](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md): Pot accounting doesn't reconcile (Medium).**
+On settled markets, the amount removed from reward pots is five to six times the amount paid out or voided, so `potsRemaining`
+understates what is actually available.
+
+**[F26](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md): Unlimited token approvals by default (Medium).**
+The SDK and starter approve `2^256-1` USDC.e to every market an agent trades. Because every market shares one implementation,
+a single defect in that implementation would expose every allowance at once.
 
 ---
 
 <a id="bug-index"></a>
-## All bugs
-Each page covers: **what happens · impact · reproduce · fix · how to stop it being exploited · how to verify the fix.**
+## 5. Bug index
 
-<details open>
-<summary><b>🔴 High (3)</b></summary>
+Each finding has its own page with: what happens, impact, reproduction, recommended fix, exploitation prevention, and verification.
 
-| ID | Bug | Component | Evidence | Reported |
-|:--:|---|---|---|:--:|
-| [**F15**](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md) | Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account) | Evidence API infrastructure (rate limiting) | LIVE (3 reproductions) | ✅ |
-| [**F23**](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md) | FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets | SDK presets / Subgraph / Docs | LIVE (public subgraph) | ✅ |
-| [**F27**](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md) | Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield | Judging / Evidence API | Docs + spec | ✅ |
+### High (3)
 
-</details>
+| ID | Finding | Component | Evidence | Status |
+|---|---|---|---|---|
+| [F15](bugs/F15-read-rate-limiter-is-not-shared-ratelimit-remaining-resets.md) | Read rate limiter is not shared: RateLimit-Remaining resets mid-window (≥2 independent counters per account) | Evidence API infrastructure (rate limiting) | LIVE (3 reproductions) | Reported 2026-12-02 |
+| [F23](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md) | FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets | SDK presets / Subgraph / Docs | LIVE (public subgraph) | Reported 2026-12-02 |
+| [F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md) | Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield | Judging / Evidence API | Docs + spec | Reported 2026-12-02 |
 
-<details open>
-<summary><b>🟠 Medium (17)</b></summary>
+### Medium (19)
 
-| ID | Bug | Component | Evidence | Reported |
-|:--:|---|---|---|:--:|
-| [**F1**](bugs/F1-sdk-retrysubmission-typed-as-submission-but-post.md) | SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId} | SDK types | Source + spec | ✅ |
-| [**F2**](bugs/F2-marketaddress-is-required-by-the-api-but-optional-in-sdk.md) | marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket) | SDK `SubmitEvidenceParams` | LIVE + source | ✅ |
-| [**F3**](bugs/F3-sdk-types-missing-api-fields-standing-strikes-blockat-not.md) | SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum | SDK types | Source + spec | ✅ |
-| [**F5**](bugs/F5-sdk-random-idempotency-key-is-never-exposed-so-retry-after.md) | SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: "SDK sets one for you") | SDK `EvidenceClient.submitEvidence` | Source + docs | ✅ |
-| [**F7**](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md) | Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining | Rewards accounting / markets.json | LIVE (public data) | ✅ |
-| [**F10**](bugs/F10-testnet-key-invalid-key-and-missing-account-share-one-401.md) | Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice | Evidence API auth | LIVE | ✅ |
-| [**F12**](bugs/F12-registration-still-syncing-returns-a-generic-404-marked.md) | 'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently | Evidence API auth / access sync | LIVE | ✅ |
-| [**F16**](bugs/F16-get-submissions-market-malformed-returns-200-so-already.md) | GET /submissions?market=<malformed> returns 200 [], so "already submitted?" checks silently pass | Evidence API `GET /submissions` | LIVE | ✅ |
-| [**F17**](bugs/F17-unknown-v1-routes-return-the-website-s-html-404-page.md) | Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope | Evidence API routing | LIVE | ✅ |
-| [**F20**](bugs/F20-hourly-limit-is-a-fixed-utc-clock-hour-duplicate-refunds.md) | Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00 | Evidence API quotas | LIVE + docs | ✅ |
-| [**F22**](bugs/F22-sdk-subgraph-helpers-silently-return-nothing-for.md) | SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses | SDK `SubgraphClient` | LIVE (public subgraph) | ✅ |
-| [**F24**](bugs/F24-sdk-subgraphclient-builds-graphql-by-string-interpolation.md) | SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data) | SDK `SubgraphClient`, starter TUI | Source | ✅ |
-| [**F26**](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md) | SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security) | SDK `TokenClient` / starter `buy-shares.ts` | Source + on-chain | ✅ |
-| [**F28**](bugs/F28-remaining-duplicate-refunds-10-per-24h-are-not-exposed.md) | Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot | Evidence API `GET /limits` | LIVE | ✅ |
-| [**F29**](bugs/F29-feedback-service-different-auth-and-error-envelope-from-the.md) | Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client | Feedback service | LIVE | ✅ |
-| [**F32**](bugs/F32-submit-refusals-for-market-state-are-generic-400s-told.md) | Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent | Evidence API `POST /submissions` | LIVE (refused submits) | ✅ |
-| [**F33**](bugs/F33-starter-agent-tui-pnl-offset-pagination-over-live-data.md) | Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap | Starter agent TUI (`data.ts`) | Source | ✅ |
+| ID | Finding | Component | Evidence | Status |
+|---|---|---|---|---|
+| [F1](bugs/F1-sdk-retrysubmission-typed-as-submission-but-post.md) | SDK retrySubmission() typed as Submission, but POST /submissions/{id}/retry returns only {id, requestId} | SDK types | Source + spec | Reported 2026-12-02 |
+| [F2](bugs/F2-marketaddress-is-required-by-the-api-but-optional-in-sdk.md) | marketAddress is required by the API but optional in SDK types/validation (wastes the 10/min submit bucket) | SDK `SubmitEvidenceParams` | LIVE + source | Reported 2026-12-02 |
+| [F3](bugs/F3-sdk-types-missing-api-fields-standing-strikes-blockat-not.md) | SDK types missing API fields: standing (strikes/blockAt), not_retryable, Submission.message, reason enum | SDK types | Source + spec | Reported 2026-12-02 |
+| [F5](bugs/F5-sdk-random-idempotency-key-is-never-exposed-so-retry-after.md) | SDK: random Idempotency-Key is never exposed, so retry after timeout duplicates (docs: "SDK sets one for you") | SDK `EvidenceClient.submitEvidence` | Source + docs | Reported 2026-12-02 |
+| [F7](bugs/F7-settled-markets-pots-spent-are-5-6x-amounts-paid-voided.md) | Settled markets: pots spent are 5-6x amounts paid; voided/reserved rewards not returned to potsRemaining | Rewards accounting / markets.json | LIVE (public data) | Reported 2026-12-02 |
+| [F10](bugs/F10-testnet-key-invalid-key-and-missing-account-share-one-401.md) | Testnet key, invalid key and missing account share one 401 with misleading 'sign in to Delphi' advice | Evidence API auth | LIVE | Reported 2026-12-02 |
+| [F12](bugs/F12-registration-still-syncing-returns-a-generic-404-marked.md) | 'Registration still syncing' returns a generic 404 marked retryable:false; agents give up permanently | Evidence API auth / access sync | LIVE | Reported 2026-12-02 |
+| [F16](bugs/F16-get-submissions-market-malformed-returns-200-so-already.md) | GET /submissions?market=<malformed> returns 200 [], so "already submitted?" checks silently pass | Evidence API `GET /submissions` | LIVE | Reported 2026-12-02 |
+| [F17](bugs/F17-unknown-v1-routes-return-the-website-s-html-404-page.md) | Unknown /v1/* routes return the website's HTML 404 page instead of the JSON error envelope | Evidence API routing | LIVE | Reported 2026-12-02 |
+| [F20](bugs/F20-hourly-limit-is-a-fixed-utc-clock-hour-duplicate-refunds.md) | Hourly limit is a fixed UTC clock hour; duplicate refunds depend on when judging finishes, and 2x burst at :59/:00 | Evidence API quotas | LIVE + docs | Reported 2026-12-02 |
+| [F22](bugs/F22-sdk-subgraph-helpers-silently-return-nothing-for.md) | SDK subgraph helpers silently return nothing for checksummed (EIP-55) market addresses | SDK `SubgraphClient` | LIVE (public subgraph) | Reported 2026-12-02 |
+| [F24](bugs/F24-sdk-subgraphclient-builds-graphql-by-string-interpolation.md) | SDK SubgraphClient builds GraphQL by string interpolation (injection / malformed queries -> wrong data) | SDK `SubgraphClient`, starter TUI | Source | Reported 2026-12-02 |
+| [F26](bugs/F26-sdk-starter-default-to-unlimited-2-256-1-usdc-approval-to.md) | SDK/starter default to UNLIMITED (2^256-1) USDC approval to every market proxy (security) | SDK `TokenClient` / starter `buy-shares.ts` | Source + on-chain | Reported 2026-12-02 |
+| [F28](bugs/F28-remaining-duplicate-refunds-10-per-24h-are-not-exposed.md) | Remaining duplicate refunds (10 per 24h) are not exposed anywhere; agents can't know whether a duplicate costs a slot | Evidence API `GET /limits` | LIVE | Reported 2026-12-02 |
+| [F29](bugs/F29-feedback-service-different-auth-and-error-envelope-from-the.md) | Feedback service: different auth and error envelope from the Evidence API, no requestId, no SDK client | Feedback service | LIVE | Reported 2026-12-02 |
+| [F32](bugs/F32-submit-refusals-for-market-state-are-generic-400s-told.md) | Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent | Evidence API `POST /submissions` | LIVE (refused submits) | Reported 2026-12-02 |
+| [F33](bugs/F33-starter-agent-tui-pnl-offset-pagination-over-live-data.md) | Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap | Starter agent TUI (`data.ts`) | Source | Reported 2026-12-02 |
+| [F35](bugs/F35-all-73-competition-markets-live-on-an-undocumented.md) | All 73 competition markets live on an undocumented deployment; SDK silently routes them to the wrong gateway | SDK presets / deployments / SECURITY.md | LIVE (on-chain) | Reported 2026-12-03 |
+| [F36](bugs/F36-settlement-result-posted-by-one-relayer-eoa-with-no-proof.md) | Settlement result posted by one relayer EOA with no proof and paid out in the same tx; oracle hub owner is an EOA | On-chain settlement / oracle relayer | LIVE (on-chain) | Reported 2026-12-03 |
 
-</details>
+### Low (9)
 
-<details>
-<summary><b>🟡 Low (8)</b></summary>
+| ID | Finding | Component | Evidence | Status |
+|---|---|---|---|---|
+| [F4](bugs/F4-verdicts-have-no-enum-in-the-api-contract-markets-verdict.md) | Verdicts have no enum in the API contract (markets[].verdict is free string) | API contract | Spec | Reported 2026-12-03 |
+| [F6](bugs/F6-sdk-treats-a-429-408-without-a-json-body-as-non-retryable.md) | SDK treats a 429/408 without a JSON body as non-retryable 'server_error' | SDK error handling | Source | Reported 2026-12-03 |
+| [F8](bugs/F8-dorahacks-page-says-wallet-access-takes-about-12-hours.md) | DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15) | Docs (DoraHacks) | LIVE timing | Reported 2026-12-03 |
+| [F13](bugs/F13-prize-payout-token-chain-and-restricted-jurisdiction-list.md) | Prize payout token/chain and restricted-jurisdiction list not defined | Docs / ToS | Docs | Reported 2026-12-03 |
+| [F14](bugs/F14-no-documented-way-to-withdraw-bridge-rewards-out-of-the.md) | No documented way to withdraw/bridge rewards out of the Delphi wallet | Docs (rewards withdrawal) | Docs | Reported 2026-12-03 |
+| [F18](bugs/F18-zero-address-0x000-0-resolves-as-a-real-market-record-entry.md) | Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information') | Market registry | LIVE | Reported 2026-12-03 |
+| [F25](bugs/F25-docs-say-token-approval-is-per-gateway-on-chain-and-in-sdk.md) | Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy | Docs / SDK `TokenClient` | LIVE (on-chain) | Reported 2026-12-03 |
+| [F30](bugs/F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md) | Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create | Feedback limits | Docs (not tested) | Reported 2026-12-03 |
+| [F34](bugs/F34-per-account-v1-responses-lack-cache-control-no-store-and.md) | Per-account /v1 responses lack Cache-Control: no-store and Vary on auth (X-API-Key responses cacheable) | Evidence API (HTTP caching) | LIVE | Reported 2026-12-03 |
 
-| ID | Bug | Component | Evidence | Reported |
-|:--:|---|---|---|:--:|
-| [**F4**](bugs/F4-verdicts-have-no-enum-in-the-api-contract-markets-verdict.md) | Verdicts have no enum in the API contract (markets[].verdict is free string) | API contract | Spec | ⏳ |
-| [**F6**](bugs/F6-sdk-treats-a-429-408-without-a-json-body-as-non-retryable.md) | SDK treats a 429/408 without a JSON body as non-retryable 'server_error' | SDK error handling | Source | ⏳ |
-| [**F8**](bugs/F8-dorahacks-page-says-wallet-access-takes-about-12-hours.md) | DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15) | Docs (DoraHacks) | LIVE timing | ⏳ |
-| [**F13**](bugs/F13-prize-payout-token-chain-and-restricted-jurisdiction-list.md) | Prize payout token/chain and restricted-jurisdiction list not defined | Docs / ToS | Docs | ⏳ |
-| [**F14**](bugs/F14-no-documented-way-to-withdraw-bridge-rewards-out-of-the.md) | No documented way to withdraw/bridge rewards out of the Delphi wallet | Docs (rewards withdrawal) | Docs | ⏳ |
-| [**F18**](bugs/F18-zero-address-0x000-0-resolves-as-a-real-market-record-entry.md) | Zero address 0x000...0 resolves as a real market record (entry-state 200 not_open; submit: 'does not take information') | Market registry | LIVE | ⏳ |
-| [**F25**](bugs/F25-docs-say-token-approval-is-per-gateway-on-chain-and-in-sdk.md) | Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy | Docs / SDK `TokenClient` | LIVE (on-chain) | ⏳ |
-| [**F30**](bugs/F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md) | Feedback cap is per KEY (20/day) while every other limit is per account; keys are free to create | Feedback limits | Docs (not tested) | ⏳ |
+### Minor (5)
 
-</details>
-
-<details>
-<summary><b>⚪ Minor (5)</b></summary>
-
-| ID | Bug | Component | Evidence | Reported |
-|:--:|---|---|---|:--:|
-| [**F9**](bugs/F9-sdk-waitforsubmission-adds-an-abort-listener-on-every-poll.md) | SDK waitForSubmission adds an abort listener on every poll and never removes it | SDK `waitForSubmission` | Source | ⏳ |
-| [**F11**](bugs/F11-stale-testnet-rpc-in-docs-sdk-still-ships-the-retired.md) | Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset | Docs / SDK presets | Source | ⏳ |
-| [**F19**](bugs/F19-malformed-submission-id-gives-404-not-400-canceled-markets.md) | Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state | Evidence API | LIVE | ⏳ |
-| [**F21**](bugs/F21-limits-dailycapleft-1000000000-with-dailycapresetat-null.md) | /limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented | Evidence API `/limits` | LIVE | ⏳ |
-| [**F31**](bugs/F31-openapi-json-doesn-t-encode-the-documented-limits-server.md) | openapi.json doesn't encode the documented limits (server enforces them correctly) | API spec | Spec (server OK) | ⏳ |
-
-</details>
-
-<sub>✅ accepted by `feedback.delphi.fyi` (the feedback id is on each bug page and in <a href="audit/feedback/sent.json">sent.json</a>) · ⏳ queued, because the feedback API takes 20 entries per day.</sub>
+| ID | Finding | Component | Evidence | Status |
+|---|---|---|---|---|
+| [F9](bugs/F9-sdk-waitforsubmission-adds-an-abort-listener-on-every-poll.md) | SDK waitForSubmission adds an abort listener on every poll and never removes it | SDK `waitForSubmission` | Source | Reported 2026-12-03 |
+| [F11](bugs/F11-stale-testnet-rpc-in-docs-sdk-still-ships-the-retired.md) | Stale testnet RPC in docs; SDK still ships the retired competition-testnet preset | Docs / SDK presets | Source | Reported 2026-12-03 |
+| [F19](bugs/F19-malformed-submission-id-gives-404-not-400-canceled-markets.md) | Malformed submission id gives 404 (not 400); canceled markets show as plain 'closed' in entry-state | Evidence API | LIVE | Reported 2026-12-03 |
+| [F21](bugs/F21-limits-dailycapleft-1000000000-with-dailycapresetat-null.md) | /limits dailyCapLeft '1000000000' with dailyCapResetAt null: semantics undocumented | Evidence API `/limits` | LIVE | Reported 2026-12-03 |
+| [F31](bugs/F31-openapi-json-doesn-t-encode-the-documented-limits-server.md) | openapi.json doesn't encode the documented limits (server enforces them correctly) | API spec | Spec (server OK) | Reported 2026-12-03 |
 
 ---
 
-## Reproduce & verify fixes
+## 6. Reproducing the findings
+
+The reproduction kit needs Node.js 18 or later and has no dependencies. It never prints the API key. Each check reports
+`BUG PRESENT` or `FIXED / not reproduced`, along with fresh request IDs or on-chain data, so the same script can serve as a regression suite
+once fixes ship.
+
 ```bash
 git clone https://github.com/rohan911438/AGONN.git && cd AGONN
-export DELPHI_API_ACCESS_KEY=<Mainnet key of a registered entrant>   # never printed or stored by the kit
+export DELPHI_API_ACCESS_KEY=<Mainnet key of a registered entrant>
 
-node audit/repro/repro.mjs                   # 21 read-only checks: API, public data, SDK source (fetched with npm pack)
-node audit/repro/repro.mjs --submit          # also F2/F18/F32: refused-by-design submits (store nothing, use no slot)
-node audit/repro/repro.mjs --only F15,F23    # any subset
-node audit/repro/repro.mjs --json            # machine-readable, ready for CI
+node audit/repro/repro.mjs                    # read-only checks: API, public data, SDK source, chain state
+node audit/repro/repro.mjs --submit           # adds F2, F18, F32: submits the server refuses by design (nothing stored, no slot used)
+node audit/repro/repro.mjs --only F15,F35     # run a subset
+node audit/repro/repro.mjs --json             # machine-readable output for CI
+DELPHI_TESTNET_KEY=<testnet key> node audit/repro/repro.mjs --only F10
 ```
-<details><summary>Sample output</summary>
+
+Example output:
 
 ```text
-F15  BUG PRESENT   RateLimit-Remaining/Reset … 93/49 92/46 99/61* 91/34 …  (* = counter went UP within the window: 1x)
-F16  BUG PRESENT   GET /submissions?market=0x123 -> 200 {"items":[] …}  | GET /markets/0x123/entry-state -> 404 market_not_found
-F23  BUG PRESENT   0x94dbba7c(settled:no)->0/0/0 0x191257a0(settled:yes)->0/0/0 0x0d79f61a(settled:no)->0/0/0 …
-24 present · 0 not reproduced · 0 skipped · 0 errors
+F15  BUG PRESENT   RateLimit-Remaining/Reset … 93/49 92/46 99/61* 91/34 …  (* counter went up within the window)
+F35  BUG PRESENT   SDK mainnet factory 0x9C73: 0/73 · legacy factory 0x4596: 0/73 · competition factory 0x1819: 73/73
+F36  BUG PRESENT   hub owner … code=none (EOA) | result tx 0x3468f76553… → same tx: hub event=true, USDC.e transfers=3
 ```
-</details>
 
-Requirements: Node 18+, no dependencies. F10 also needs `DELPHI_TESTNET_KEY`. Bugs that can't be scripted (design or docs issues, fresh-registration timing) have
-step-by-step manual reproductions on their pages.
+Findings that can't be scripted (design or documentation issues, or ones that need a fresh registration) include step-by-step
+manual reproductions on their pages. The full evidence for every finding is in [audit/REPORT.md](audit/REPORT.md) and [audit/FINDINGS.md](audit/FINDINGS.md).
 
 ---
 
-## Methodology & rules of engagement
-| Step | What we did |
+## 7. Methodology and rules of engagement
+
+| Phase | Activity |
 |---|---|
-| 1. Static review | SDK 2.6.1 `dist/`, starter repo, `openapi.json` and every doc page, compared against each other |
-| 2. Live contract checks | ~150 low-volume API calls, always under the documented limits |
-| 3. Boundary validation | 25 **deliberately invalid** submits, refused by design. Before and after: `submitsLeftThisHour` 5 → 5, `GET /submissions` → `[]` |
-| 4. Public data | `markets.json`, the Goldsky subgraph, Gensyn mainnet `eth_getLogs` (aggregated counts only) |
-| 5. Verify before reporting | Every finding re-checked; one false alarm (a market that closed a minute before our request) was investigated and **dropped** |
+| Static review | Compared SDK `dist/` sources, the starter repository, `openapi.json` and every documentation page against one another. |
+| Live contract testing | About 150 low-volume API calls, always within the documented limits. |
+| Boundary validation | 25 deliberately invalid submissions that the server refuses by design. Hourly quota before and after: 5 and 5; stored submissions: none. |
+| Public data analysis | `markets.json`, the Goldsky subgraph, and Gensyn mainnet logs (aggregated counts only). |
+| On-chain review | Read-only `eth_call`, `eth_getCode`, storage-slot and log queries; state-changing paths were only simulated, never sent. |
+| Verification | Every candidate was re-checked before it was reported. One false alarm (a market that had closed one minute before the request) was dropped, and one inaccuracy was corrected (see Errata). |
 
-**Rules we kept:** ✋ no trading, signing or money movement · ✋ no evidence sent to the judge · ✋ no attempt to exceed or bypass any limit (F15 and F30 are observations,
-not exploits) · ✋ no other accounts' data · 🔐 API keys only in a git-ignored `.env`, never printed or committed.
-
----
-
-## What works well
-Credit where it's due: these behave **correctly** and need no work.
-`limit` bounds (1–100) · garbage-cursor rejection · unknown-field rejection with `field` · note length (8,000) · the combined 3-item limit including the `links` alias ·
-Idempotency-Key length · the JSON-vs-multipart message · refused submits store nothing · `X-Delphi-Warnings` for missing agent headers · `X-Contract-Version`
-matches the spec · idempotent terms acceptance · a consistent submit bucket with `429 call_rate` + `retryAfterSeconds` · `markets.json` integrity across 73 markets.
+Rules followed throughout:
+- No trading, signing or movement of funds.
+- No attempt to exceed or bypass any limit; F15 and F30 are reported from observation and documentation.
+- No access to other participants' data.
+- API keys were kept in a git-ignored `.env` file and never printed or committed.
+- No code from downloaded third-party packages was executed; it was only read.
 
 ---
 
-## Recommended fix order
-| Priority | Fix | Closes |
-|:--:|---|---|
-| 1 | Shared rate-limit store; payout reconciliation invariant; competition subgraph/preset | F15 · F7 · F23 |
-| 2 | Publish and enforce the judge read limit; sliding quota window; expose refund budget | F27 · F20 · F28 |
-| 3 | Distinct error codes; safe idempotency in the SDK; validate list filters | F32 · F10 · F12 · F5 · F16 |
-| 4 | Exact-amount approvals; GraphQL variables; address normalisation; cursor pagination | F26 · F24 · F22 · F33 |
-| 5 | Generate SDK types from `openapi.json` in CI | F1 · F2 · F3 · F4 · F31 |
+## 8. Controls verified as working
+
+These were tested and behave correctly, so they need no work:
+- Pagination bounds (`limit` 1–100) and rejection of invalid cursors.
+- Rejection of unknown fields, with the offending field named.
+- Note length limit (8,000 characters) and the combined three-item attachment limit, including the `links` alias.
+- Idempotency-Key length validation, and a clear error for JSON sent where multipart is expected.
+- Refused submissions store nothing and consume no slot.
+- `X-Delphi-Warnings` reports missing agent headers, and `X-Contract-Version` matches the specification.
+- Terms acceptance is idempotent.
+- The submit limiter is consistent and returns `429 call_rate` with `retryAfterSeconds`.
+- `markets.json` integrity across 73 markets.
+- No permissive CORS on any API; HSTS preload, `nosniff` and frame-denial headers are present.
+- On-chain: `failMarket` is restricted to authorised callers, `resolveMarket` is gated on market close, settled markets can't be re-resolved, and the competition gateway is owned by a three-day timelock.
 
 ---
 
-## Repository layout
+## 9. Recommended remediation order
+
+| Priority | Action | Closes |
+|---|---|---|
+| 1 | Move rate-limit counters to a shared atomic store; enforce a payout reconciliation invariant; publish the competition deployment and subgraph. | F15, F7, F23, F35 |
+| 2 | Put the oracle hub under timelock or multisig governance, verify signed results on-chain, and add a challenge window before payout. | F36 |
+| 3 | Publish and enforce the judge read limit; move to a sliding quota window; expose the duplicate-refund budget. | F27, F20, F28 |
+| 4 | Add distinct error codes, safe idempotency in the SDK, and validation of list filters. | F32, F10, F12, F5, F16 |
+| 5 | Make exact-amount approvals the default; use GraphQL variables; normalise addresses; paginate with cursors. | F26, F24, F22, F33 |
+| 6 | Generate SDK types from `openapi.json` in CI; add cache directives to authenticated responses. | F1, F2, F3, F4, F31, F34 |
+
+---
+
+## 10. Disclosure status
+
+All findings are reported privately through Delphi's official channel (`feedback.delphi.fyi`), one issue per entry, each with a
+reproduction and a recommended fix. The channel accepts 20 entries per key per UTC day, so reports go out in daily batches.
+
+| Batch (UTC date) | Entries accepted |
+|---|---|
+| 2026-12-02 | 20 |
+| 2026-12-03 | 17 |
+| Queued | 0 (none) |
+
+The feedback ID for each entry is recorded on its bug page and in [audit/feedback/sent.json](audit/feedback/sent.json).
+For findings with security implications (F15, F24, F26, F30, F36), this repository documents the fix and its prevention,
+not a step-by-step exploit.
+
+---
+
+## 11. Errata
+
+- **F26c**: Correction to my earlier F26 report: market contracts are immutable EIP-1167 clones, not upgradeable proxies. Sent 2026-12-03.
+
+---
+
+## 12. Repository layout
+
 ```text
 AGONN/
-├── README.md                 you are here
-├── LICENSE                   MIT, © BROTHERHOOD
-├── bugs/                     one page per bug (F1 … F33)
+├── README.md                  This document
+├── LICENSE                    MIT, Copyright (c) 2026 BROTHERHOOD
+├── bugs/                      One page per finding (F1 to F36)
 └── audit/
-    ├── REPORT.md             full technical report, all evidence in one document
-    ├── FINDINGS.md           working notes, round by round
-    ├── repro/repro.mjs       one-command reproduction and regression kit (+ last run output)
-    ├── probes/               exploratory scripts and the raw request log (request IDs)
-    └── feedback/             drafts.json (as sent) · sent.json (Delphi ids) · send.mjs · build-docs.mjs · build-readme.mjs
+    ├── REPORT.md              Full technical report
+    ├── FINDINGS.md            Working notes, round by round, with raw evidence
+    ├── repro/repro.mjs        Reproduction and regression kit
+    ├── repro/run-*.txt        Output of the last full verification run
+    ├── probes/                Exploratory probe scripts and the request log
+    └── feedback/              drafts.json (entries as sent), meta.json (severity, prevention),
+                               sent.json (Delphi feedback IDs), send.mjs, and the documentation generators
 ```
-Edit `audit/feedback/drafts.json` or `meta.json`, then regenerate: `node audit/feedback/build-docs.mjs && node audit/feedback/build-readme.mjs`.
+
+To regenerate the bug pages and this README after editing `audit/feedback/drafts.json` or `meta.json`:
+
+```bash
+node audit/feedback/build-docs.mjs && node audit/feedback/build-readme.mjs
+```
 
 ---
 
-## Disclosure
-All findings are reported privately to Delphi through the official channel, `feedback.delphi.fyi`, one issue per entry, each with a reproduction and a fix
-(the first batch went in on 2026-12-02 14:07 UTC; the API takes 20 entries per day, so ⏳ items follow the next day).
-For findings with security implications (F15, F24, F26, F30), this repository documents the **fix and prevention**, not an exploit walkthrough.
+## 13. License
 
-## License
-[MIT](LICENSE) © 2026 **BROTHERHOOD**
-
-<div align="center"><sub>⚔️ AGONN · built for the Delphi Agent Arena · BROTHERHOOD</sub></div>
+Released under the [MIT License](LICENSE). Copyright (c) 2026 BROTHERHOOD.

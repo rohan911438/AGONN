@@ -1,13 +1,13 @@
-# F9 · ⚪ Minor · SDK waitForSubmission adds an abort listener on every poll and never removes it
+# F9: SDK waitForSubmission adds an abort listener on every poll and never removes it
 
 | | |
 |---|---|
-| **Severity** | ⚪ Minor |
+| **Severity** | Minor |
 | **Component** | SDK `waitForSubmission` |
 | **Feedback area** | `api` |
 | **Evidence type** | Source |
 | **Automated repro** | `node audit/repro/repro.mjs --only F9` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:50 UTC · feedback id `9524107f-d4e2-43ad-8ec3-1b93c87bb2f3` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -27,4 +27,4 @@ remove the listener after each race (or use a single AbortController per wait an
 Run `node audit/repro/repro.mjs --only F9`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

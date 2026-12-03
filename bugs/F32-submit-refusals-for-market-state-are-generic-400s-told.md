@@ -1,13 +1,13 @@
-# F32 · 🟠 Medium · Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent
+# F32: Submit refusals for market state are generic 400s told apart only by English text; validation order inconsistent
 
 | | |
 |---|---|
-| **Severity** | 🟠 Medium |
+| **Severity** | Medium |
 | **Component** | Evidence API `POST /submissions` |
 | **Feedback area** | `api` |
 | **Evidence type** | LIVE (refused submits) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F32 --submit` |
-| **Reported to Delphi** | ✅ 2026-12-02 14:07:30 UTC · feedback id `35bd8ccd-7b6a-475e-b82a-45544324bf8f` |
+| **Reported to Delphi** | Yes, 2026-12-02 14:07:30 UTC · feedback id `35bd8ccd-7b6a-475e-b82a-45544324bf8f` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -44,4 +44,4 @@ add market_closed / market_not_open codes (mirroring the entry-state reason), re
 Run `node audit/repro/repro.mjs --only F32`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

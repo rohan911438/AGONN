@@ -186,7 +186,7 @@
     "file": "F18-zero-address-0x000-0-resolves-as-a-real-market-record-entry.md",
     "comp": "Market registry",
     "ev": "LIVE",
-    "sent": null
+    "sent": "a600bd01-3cac-43e6-83d9-891e33c2d09d"
   },
   {
     "id": "F8",
@@ -195,7 +195,7 @@
     "file": "F8-dorahacks-page-says-wallet-access-takes-about-12-hours.md",
     "comp": "Docs (DoraHacks)",
     "ev": "LIVE timing",
-    "sent": null
+    "sent": "f46ccc1f-75de-453c-875f-4a082ce9ca03"
   },
   {
     "id": "F4",
@@ -204,7 +204,7 @@
     "file": "F4-verdicts-have-no-enum-in-the-api-contract-markets-verdict.md",
     "comp": "API contract",
     "ev": "Spec",
-    "sent": null
+    "sent": "91d1d254-d993-45c2-96ee-73f47c273b81"
   },
   {
     "id": "F6",
@@ -213,7 +213,7 @@
     "file": "F6-sdk-treats-a-429-408-without-a-json-body-as-non-retryable.md",
     "comp": "SDK error handling",
     "ev": "Source",
-    "sent": null
+    "sent": "c2ec84d9-60cd-4c89-ba3d-17be17e87dd4"
   },
   {
     "id": "F30",
@@ -222,7 +222,7 @@
     "file": "F30-feedback-cap-is-per-key-20-day-while-every-other-limit-is.md",
     "comp": "Feedback limits",
     "ev": "Docs (not tested)",
-    "sent": null
+    "sent": "72256260-ea3e-4187-ad5a-1131680d5d3b"
   },
   {
     "id": "F25",
@@ -231,7 +231,7 @@
     "file": "F25-docs-say-token-approval-is-per-gateway-on-chain-and-in-sdk.md",
     "comp": "Docs / SDK `TokenClient`",
     "ev": "LIVE (on-chain)",
-    "sent": null
+    "sent": "8f44b7d1-16e5-426a-a1d1-ac73524338db"
   },
   {
     "id": "F14",
@@ -240,7 +240,7 @@
     "file": "F14-no-documented-way-to-withdraw-bridge-rewards-out-of-the.md",
     "comp": "Docs (rewards withdrawal)",
     "ev": "Docs",
-    "sent": null
+    "sent": "bb146e4b-8afc-4a6c-8023-5ce6fa852945"
   },
   {
     "id": "F13",
@@ -249,7 +249,7 @@
     "file": "F13-prize-payout-token-chain-and-restricted-jurisdiction-list.md",
     "comp": "Docs / ToS",
     "ev": "Docs",
-    "sent": null
+    "sent": "ec22d90c-88a9-43a2-b1c8-f0564bd3bfa3"
   },
   {
     "id": "F9",
@@ -258,7 +258,7 @@
     "file": "F9-sdk-waitforsubmission-adds-an-abort-listener-on-every-poll.md",
     "comp": "SDK `waitForSubmission`",
     "ev": "Source",
-    "sent": null
+    "sent": "9524107f-d4e2-43ad-8ec3-1b93c87bb2f3"
   },
   {
     "id": "F11",
@@ -267,7 +267,7 @@
     "file": "F11-stale-testnet-rpc-in-docs-sdk-still-ships-the-retired.md",
     "comp": "Docs / SDK presets",
     "ev": "Source",
-    "sent": null
+    "sent": "f89d5f7d-93a7-4bdd-8071-eb9ab0940f7b"
   },
   {
     "id": "F19",
@@ -276,7 +276,7 @@
     "file": "F19-malformed-submission-id-gives-404-not-400-canceled-markets.md",
     "comp": "Evidence API",
     "ev": "LIVE",
-    "sent": null
+    "sent": "fa29d05a-1aeb-4bad-b9fb-dd953ecedaae"
   },
   {
     "id": "F21",
@@ -285,7 +285,7 @@
     "file": "F21-limits-dailycapleft-1000000000-with-dailycapresetat-null.md",
     "comp": "Evidence API `/limits`",
     "ev": "LIVE",
-    "sent": null
+    "sent": "3ebfdb32-928f-4c8d-a059-6198fec5efd1"
   },
   {
     "id": "F31",
@@ -294,6 +294,33 @@
     "file": "F31-openapi-json-doesn-t-encode-the-documented-limits-server.md",
     "comp": "API spec",
     "ev": "Spec (server OK)",
-    "sent": null
+    "sent": "496466ea-afd5-40b1-afbc-45c721f2d142"
+  },
+  {
+    "id": "F34",
+    "sev": "Low",
+    "title": "Per-account /v1 responses lack Cache-Control: no-store and Vary on auth (X-API-Key responses cacheable)",
+    "file": "F34-per-account-v1-responses-lack-cache-control-no-store-and.md",
+    "comp": "Evidence API (HTTP caching)",
+    "ev": "LIVE",
+    "sent": "885d2f7d-937f-4b82-9254-66e29fd4e4cd"
+  },
+  {
+    "id": "F35",
+    "sev": "Medium",
+    "title": "All 73 competition markets live on an undocumented deployment; SDK silently routes them to the wrong gateway",
+    "file": "F35-all-73-competition-markets-live-on-an-undocumented.md",
+    "comp": "SDK presets / deployments / SECURITY.md",
+    "ev": "LIVE (on-chain)",
+    "sent": "e1e09218-b493-49d4-96a0-442969354cfa"
+  },
+  {
+    "id": "F36",
+    "sev": "Medium",
+    "title": "Settlement result posted by one relayer EOA with no proof and paid out in the same tx; oracle hub owner is an EOA",
+    "file": "F36-settlement-result-posted-by-one-relayer-eoa-with-no-proof.md",
+    "comp": "On-chain settlement / oracle relayer",
+    "ev": "LIVE (on-chain)",
+    "sent": "b32a3b11-56f7-4cda-852e-e37ffaa35d68"
   }
 ]

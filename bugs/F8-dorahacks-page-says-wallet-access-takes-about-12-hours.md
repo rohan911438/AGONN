@@ -1,13 +1,13 @@
-# F8 · 🟡 Low · DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15)
+# F8: DoraHacks page says wallet access takes 'about 12 hours'; actual ~10 min (Delphi docs say up to 15)
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Docs (DoraHacks) |
 | **Feedback area** | `docs` |
 | **Evidence type** | LIVE timing |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:17 UTC · feedback id `f46ccc1f-75de-453c-875f-4a082ce9ca03` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ update the DoraHacks text to match (and mention the 404 behaviour during sync).
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

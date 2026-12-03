@@ -1,13 +1,13 @@
-# F25 · 🟡 Low · Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy
+# F25: Docs say token approval is per gateway; on-chain (and in SDK code) the spender is the market proxy
 
 | | |
 |---|---|
-| **Severity** | 🟡 Low |
+| **Severity** | Low |
 | **Component** | Docs / SDK `TokenClient` |
 | **Feedback area** | `docs` |
 | **Evidence type** | LIVE (on-chain) |
 | **Automated repro** | `node audit/repro/repro.mjs --only F25` |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:01:41 UTC · feedback id `8f44b7d1-16e5-426a-a1d1-ac73524338db` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -31,4 +31,4 @@ correct the doc (spender = market proxy); remove the unused getGatewayAddress pa
 Run `node audit/repro/repro.mjs --only F25`. After a correct fix it prints **FIXED / not reproduced**.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)

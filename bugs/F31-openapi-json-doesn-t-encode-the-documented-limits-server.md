@@ -1,13 +1,13 @@
-# F31 · ⚪ Minor · openapi.json doesn't encode the documented limits (server enforces them correctly)
+# F31: openapi.json doesn't encode the documented limits (server enforces them correctly)
 
 | | |
 |---|---|
-| **Severity** | ⚪ Minor |
+| **Severity** | Minor |
 | **Component** | API spec |
 | **Feedback area** | `docs` |
 | **Evidence type** | Spec (server OK) |
 | **Automated repro** | Manual (see below) |
-| **Reported to Delphi** | ⏳ scheduled (day 2 batch) |
+| **Reported to Delphi** | Yes, 2026-12-03 08:02:11 UTC · feedback id `496466ea-afd5-40b1-afbc-45c721f2d142` |
 | **Found by** | AGONN audit · BROTHERHOOD |
 
 ## What happens
@@ -27,4 +27,4 @@ add maxLength/maxItems/pattern/contentMediaType to the spec; return field 'note'
 Repeat the manual reproduction above; the expected behaviour should now hold.
 
 ---
-[← All bugs](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
+[Back to the bug index](../README.md#bug-index) · Full technical report: [audit/REPORT.md](../audit/REPORT.md)
