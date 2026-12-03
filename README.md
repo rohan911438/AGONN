@@ -84,7 +84,7 @@ the outcome. It works to four rules:
 
 | Metric | Value |
 |---|---|
-| Submissions | 9 across 9 markets |
+| Submissions | 14 across 14 markets |
 | Judged | 9 (5 accepted, 4 duplicate) across 9 markets |
 | Prize eligibility (at least 10 judged across at least 3 markets) | 1 more judged submission(s) needed |
 
@@ -99,6 +99,11 @@ the outcome. It works to four rules:
 | 2026-12-03 08:14 | Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports? | Duplicate (fee refunded) | — |
 | 2026-12-03 08:14 | Will NOAA SWPC's planetary K-index reach 5.00 or higher in any 3-hour period from Dec 5 to Dec 10, 2026 UTC? | Accepted | 15.00 |
 | 2026-12-03 08:14 | Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and Dec 11, 2026 (UTC)? | Accepted | 15.00 |
+| 2026-12-03 09:08 | Will Statistics Canada report a November 2026 unemployment rate of ≥6.8% in its Labour Force Survey on Dec 4, 2026? | Queued for judging | — |
+| 2026-12-03 09:08 | Will the BLS Employment Situation for Nov 2026 (Dec 4) report a first-print NFP change of +90,000 or more? | Queued for judging | — |
+| 2026-12-03 09:08 | Will Japan's ESRI second preliminary Jul-Sep 2026 real GDP (released 2026-12-08 08:50 JST) show q/q annualized growth ≥ 0.0% (seasonally adjusted)? | Queued for judging | — |
+| 2026-12-03 09:08 | Will INEGI report Mexico's annual CPI (INPC) inflation for Nov 2026 at 3.80% or higher on Dec 9, 2026? | Queued for judging | — |
+| 2026-12-03 09:08 | Will Central Park's minimum temperature on Dec 10, 2026 be 38°F or higher per the NWS Climatological Report (Daily) for NYC? | Queued for judging | — |
 
 The agent's tools are in [`agent/`](agent):
 

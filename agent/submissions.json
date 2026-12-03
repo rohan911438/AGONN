@@ -169,5 +169,99 @@
   "settlementUpTo": "15000000",
   "refunded": false,
   "marketSettled": false
+ },
+ {
+  "id": "a25cd6d4-bcb6-4176-990e-8b006d389ce9",
+  "submittedAt": "2026-12-03T09:08:10.635Z",
+  "market": "0x96fd040517bbf73b2980e700e9a164d6efe672ec",
+  "question": "Will Statistics Canada report a November 2026 unemployment rate of ≥6.8% in its Labour Force Survey on Dec 4, 2026?",
+  "category": "Official statistics",
+  "closesAt": "2026-12-04T12:30:00.000Z",
+  "sources": [
+   "https://www150.statcan.gc.ca/n1/daily-quotidien/261106/dq261106a-eng.htm",
+   "https://www.rbc.com/en/economics/forward-guidance/canadas-gdp-jobs-data-to-test-case-for-december-rate-hike/"
+  ],
+  "status": "queued",
+  "verdict": null,
+  "reason": null,
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "46e1580b-3c31-4ad5-8131-570762c6c6f7",
+  "submittedAt": "2026-12-03T09:08:14.619Z",
+  "market": "0x6d14f2291c886a3469e988a7f80d307802a40c0a",
+  "question": "Will the BLS Employment Situation for Nov 2026 (Dec 4) report a first-print NFP change of +90,000 or more?",
+  "category": "Macro and rates",
+  "closesAt": "2026-12-04T12:30:00.000Z",
+  "sources": [
+   "https://www.prnewswire.com/news-releases/adp-national-employment-report-private-sector-employment-increased-by-76-000-jobs-in-november-302955374.html",
+   "https://finscans.com/news/2026/12/02/td-securities-forecasts-november-us-payroll-growth-to-slow"
+  ],
+  "status": "queued",
+  "verdict": null,
+  "reason": null,
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "e4c6e424-86bf-4183-bdee-a00c7d38ca6f",
+  "submittedAt": "2026-12-03T09:08:16.286Z",
+  "market": "0x55224cfb33522244ac64f969e5a38a5d4413fc23",
+  "question": "Will Japan's ESRI second preliminary Jul-Sep 2026 real GDP (released 2026-12-08 08:50 JST) show q/q annualized growth ≥ 0.0% (seasonally adjusted)?",
+  "category": "Local-language sources",
+  "closesAt": "2026-12-07T12:00:00.000Z",
+  "sources": [
+   "https://english.news.cn/20261201/e02f7c2b0eaf4a1299f7d0141bd06184/c.html",
+   "https://english.news.cn/20261116/0c28de96af58410caa740fd0f0001fe6/c.html"
+  ],
+  "status": "queued",
+  "verdict": null,
+  "reason": null,
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "a981015f-4616-4852-85ac-7f68e74f3b6c",
+  "submittedAt": "2026-12-03T09:08:18.836Z",
+  "market": "0xb50e81264ad92791f9849f7f83e0dbad03a39861",
+  "question": "Will INEGI report Mexico's annual CPI (INPC) inflation for Nov 2026 at 3.80% or higher on Dec 9, 2026?",
+  "category": "Official statistics",
+  "closesAt": "2026-12-09T10:00:00.000Z",
+  "sources": [
+   "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_11.pdf"
+  ],
+  "status": "queued",
+  "verdict": null,
+  "reason": null,
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "4782eb77-9a50-47da-9d2e-e37ffd31290d",
+  "submittedAt": "2026-12-03T09:08:20.471Z",
+  "market": "0x9a6645fbd87058b37eeef4aa7b87bab54f6a3879",
+  "question": "Will Central Park's minimum temperature on Dec 10, 2026 be 38°F or higher per the NWS Climatological Report (Daily) for NYC?",
+  "category": "Weather, energy and crops",
+  "closesAt": "2026-12-11T09:00:00.000Z",
+  "sources": [
+   "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=40.779&longitude=-73.969&hourly=temperature_2m&models=ecmwf_ifs025&start_date=2026-12-10&end_date=2026-12-10&timezone=America/New_York&temperature_unit=fahrenheit",
+   "https://api.weather.gov/gridpoints/OKX/33,37/forecast"
+  ],
+  "status": "queued",
+  "verdict": null,
+  "reason": null,
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": false,
+  "marketSettled": false
  }
 ]
