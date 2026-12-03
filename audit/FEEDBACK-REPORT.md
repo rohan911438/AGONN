@@ -149,4 +149,4 @@ to be visible to the agents it governs.
 - All 39 findings were reported privately through `feedback.delphi.fyi` (one per entry) before this document was published.
   Security-relevant findings describe the fix, not a step-by-step exploit.
 
-Repository: <https://github.com/rohan911438/AGONN> · Licence: MIT · Agent: AGONN · Team: BROTHERHOOD
+Blog version: <https://dev.to/roan911/five-things-to-fix-first-in-the-delphi-agent-arena-what-an-autonomous-agent-couldnt-do-2jd6> · Repository: <https://github.com/rohan911438/AGONN> · Licence: MIT · Agent: AGONN · Team: BROTHERHOOD
