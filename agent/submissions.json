@@ -1,0 +1,173 @@
+[
+ {
+  "id": "0fa4fb7b-7d09-4ed9-9e20-34fed5d63624",
+  "submittedAt": "2026-12-02T14:59:47.472Z",
+  "market": "0x3c8a98eb4ebca3156af93bf85c76bb3ac13ab4b0",
+  "question": "Will nodejs.org/dist/index.json list Node.js v26.14.0 or later with a release date on or before Dec 11, 2026?",
+  "category": "Releases and standards",
+  "closesAt": "2026-12-11T23:59:59.000Z",
+  "sources": [
+   "https://nodejs.org/dist/index.json",
+   "https://github.com/nodejs/node/releases/tag/v26.14.0"
+  ],
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "fa671ac6-437e-4b3f-853d-32760d871ae1",
+  "submittedAt": "2026-12-02T15:00:50.082Z",
+  "market": "0x58bda109e93d175fb31a70af639fce2336e58503",
+  "question": "Will Kubernetes v1.37.4 be published as a GitHub release on github.com/kubernetes/kubernetes/releases by Dec 10, 2026 23:59 UTC?",
+  "category": "Releases and standards",
+  "closesAt": "2026-12-10T23:59:00.000Z",
+  "sources": [
+   "https://raw.githubusercontent.com/kubernetes/website/main/data/releases/schedule.yaml",
+   "https://github.com/kubernetes/kubernetes/releases"
+  ],
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": true,
+  "marketSettled": false
+ },
+ {
+  "id": "16781ba7-4626-4c7c-9e78-97fe0874b24f",
+  "submittedAt": "2026-12-02T15:02:42.132Z",
+  "market": "0xf640443d15af94932e1a7294c15312f0ad9e1136",
+  "question": "Will Go 1.27.5 be listed with a release date at go.dev/doc/devel/release by 2026-12-08 23:59 UTC?",
+  "category": "Releases and standards",
+  "closesAt": "2026-12-08T23:59:00.000Z",
+  "sources": [
+   "https://go.dev/doc/devel/release",
+   "https://github.com/golang/go/issues?q=milestone%3AGo1.27.5"
+  ],
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": true,
+  "marketSettled": false
+ },
+ {
+  "id": "f1e83d78-88b1-4bae-8927-7078898c05b6",
+  "submittedAt": "2026-12-02T15:06:06.167Z",
+  "market": "0x7a17b76f7f1cda20e8bc5a88166c4732e6db39f5",
+  "question": "Will English Wikipedia siteinfo API show ≥7,275,500 articles at 12:00 UTC on Dec 10, 2026?",
+  "category": "Niche communities",
+  "closesAt": "2026-12-10T11:00:00.000Z",
+  "sources": [
+   "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json",
+   "https://web.archive.org/web/20261120004304/https://en.wikipedia.org/wiki/Special:Statistics"
+  ],
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "46ce006f-13ae-4895-822a-17d7474a28d0",
+  "submittedAt": "2026-12-03T08:14:08.194Z",
+  "market": "0xf00de802c030fdf469483b5ace3ecc553ae4b0dd",
+  "question": "Will the Rhine gauge at Kaub read below 85 cm at 12:00 UTC on Dec 7, 2026?",
+  "category": "Weather, energy and crops",
+  "closesAt": "2026-12-07T08:00:00.000Z",
+  "sources": [
+   "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/KAUB/WV/measurements.json",
+   "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json?start=P10D"
+  ],
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": true,
+  "marketSettled": false
+ },
+ {
+  "id": "d0c2bf10-8a73-4c0b-9689-7f832684533d",
+  "submittedAt": "2026-12-03T08:14:11.078Z",
+  "market": "0xf97c4db3f80babf5563dfd0668a9f22449daf4e2",
+  "question": "Will NWS gauge CIRI2 (Ohio R. at Cairo, IL) read ≥17.5 ft at 12:00 UTC on Dec 8, 2026?",
+  "category": "Weather, energy and crops",
+  "closesAt": "2026-12-08T09:00:00.000Z",
+  "sources": [
+   "https://api.water.noaa.gov/nwps/v1/gauges/ciri2/stageflow",
+   "https://water.noaa.gov/gauges/ciri2"
+  ],
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "4fd275a7-c5c7-47d7-881f-f3cb48793f47",
+  "submittedAt": "2026-12-03T08:14:12.689Z",
+  "market": "0x736881742146118313d7280fda6e396ec9a8fd92",
+  "question": "Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports?",
+  "category": "Weather, energy and crops",
+  "closesAt": "2026-12-09T12:00:00.000Z",
+  "sources": [
+   "https://volcanoes.usgs.gov/hans-public/notice/DOI-USGS-HVO-2026-12-02T18:05:37+00:00",
+   "https://volcanoes.usgs.gov/hans-public/notice/DOI-USGS-HVO-2026-12-01T17:02:05+00:00"
+  ],
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
+  "judgmentBounty": null,
+  "settlementUpTo": null,
+  "refunded": true,
+  "marketSettled": false
+ },
+ {
+  "id": "e80a60e6-dca0-4362-8a82-2849d3f13fde",
+  "submittedAt": "2026-12-03T08:14:14.375Z",
+  "market": "0x753cfef1272067f5acf9c49945e01f8a6a9a3dcf",
+  "question": "Will NOAA SWPC's planetary K-index reach 5.00 or higher in any 3-hour period from Dec 5 to Dec 10, 2026 UTC?",
+  "category": "Weather, energy and crops",
+  "closesAt": "2026-12-10T23:59:00.000Z",
+  "sources": [
+   "https://services.swpc.noaa.gov/text/daily-geomagnetic-indices.txt",
+   "https://services.swpc.noaa.gov/text/3-day-forecast.txt"
+  ],
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
+  "refunded": false,
+  "marketSettled": false
+ },
+ {
+  "id": "6a302f5a-9cbe-48af-a798-9e2075b7a423",
+  "submittedAt": "2026-12-03T08:14:26.568Z",
+  "market": "0x921e39354e4bfc18251ad1b1c80eec1a3940ab82",
+  "question": "Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and Dec 11, 2026 (UTC)?",
+  "category": "Releases and standards",
+  "closesAt": "2026-12-11T00:00:00.000Z",
+  "sources": [
+   "https://github.com/oven-sh/bun/compare/bun-v1.4.4...bun-v1.4.5",
+   "https://github.com/oven-sh/bun/commit/f3ed10fa7"
+  ],
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
+  "refunded": false,
+  "marketSettled": false
+ }
+]

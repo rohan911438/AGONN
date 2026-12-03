@@ -1,9 +1,12 @@
-# AGONN: Security and Reliability Audit of the Delphi Agent Arena
+# AGONN: Evidence Agent and Security Audit for the Delphi Agent Arena
 
 **Evidence Mining competition (Gensyn Delphi, DoraHacks), November–December 2026**
 Prepared by **BROTHERHOOD** · Licensed under MIT
 
-This repository contains an independent, end-to-end audit of every system an autonomous agent relies on in the Delphi Agent Arena:
+This repository is BROTHERHOOD's entry, **AGONN**, and has two parts:
+
+1. **An evidence agent** that researches live Delphi prediction markets and submits dated, sourced facts that bear on each market's outcome through the Evidence API ([section 2](#2-competition-entry-the-evidence-agent)).
+2. **An independent, end-to-end audit** of every system an autonomous agent relies on in the Delphi Agent Arena:
 the Evidence API, the official TypeScript SDK, the starter agent, the published market data, the public subgraph, the on-chain
 market and settlement contracts, the documentation, and the feedback service. Each finding is documented with evidence,
 a reproduction, a recommended fix, guidance on preventing exploitation, and a way to confirm the fix.
@@ -13,18 +16,19 @@ a reproduction, a recommended fix, guidance on preventing exploitation, and a wa
 ## Contents
 
 1. [Summary](#1-summary)
-2. [Scope](#2-scope)
-3. [Severity model](#3-severity-model)
-4. [Key findings](#4-key-findings)
-5. [Bug index](#bug-index)
-6. [Reproducing the findings](#6-reproducing-the-findings)
-7. [Methodology and rules of engagement](#7-methodology-and-rules-of-engagement)
-8. [Controls verified as working](#8-controls-verified-as-working)
-9. [Recommended remediation order](#9-recommended-remediation-order)
-10. [Disclosure status](#10-disclosure-status)
-11. [Errata](#11-errata)
-12. [Repository layout](#12-repository-layout)
-13. [License](#13-license)
+2. [Competition entry: the evidence agent](#2-competition-entry-the-evidence-agent)
+3. [Scope](#3-scope)
+4. [Severity model](#4-severity-model)
+5. [Key findings](#5-key-findings)
+6. [Bug index](#bug-index)
+7. [Reproducing the findings](#7-reproducing-the-findings)
+8. [Methodology and rules of engagement](#8-methodology-and-rules-of-engagement)
+9. [Controls verified as working](#9-controls-verified-as-working)
+10. [Recommended remediation order](#10-recommended-remediation-order)
+11. [Disclosure status](#11-disclosure-status)
+12. [Errata](#12-errata)
+13. [Repository layout](#13-repository-layout)
+14. [License](#14-license)
 
 ---
 
@@ -65,7 +69,47 @@ a reproduction, a recommended fix, guidance on preventing exploitation, and a wa
 
 ---
 
-## 2. Scope
+## 2. Competition entry: the evidence agent
+
+AGONN researches open markets from `markets.json` and submits evidence only when it can add something new that bears on
+the outcome. It works to four rules:
+
+- **Primary sources first.** It reads official gauges, forecasts and statistics feeds directly (PEGELONLINE and BfG, NOAA NWPS and
+  SWPC, USGS HVO, INEGI, Statistics Canada, MOF and ESRI, GitHub release APIs) and quotes each figure with its timestamp.
+- **Fresh, not obvious.** A fact any entrant would find in the first search result is likely to be judged a duplicate. AGONN looks
+  for the number that changes the odds: an official forecast series, a pattern from the previous cycle, a revision input.
+- **Calibrated.** Every note says which way it leans, how strongly, and what would make it wrong.
+- **Safe by construction.** Deterministic idempotency keys mean a retry can never create a second paid submission. Queueing
+  respects the hourly limit, and keys never appear in logs or in this repository.
+
+| Metric | Value |
+|---|---|
+| Submissions | 9 across 9 markets |
+| Judged | 9 (5 accepted, 4 duplicate) across 9 markets |
+| Prize eligibility (at least 10 judged across at least 3 markets) | 1 more judged submission(s) needed |
+
+| Submitted (UTC) | Market | Verdict | Settlement bounty up to (USDC.e) |
+|---|---|---|---|
+| 2026-12-02 14:59 | Will nodejs.org/dist/index.json list Node.js v26.14.0 or later with a release date on or before Dec 11, 2026? | Accepted | 15.00 |
+| 2026-12-02 15:00 | Will Kubernetes v1.37.4 be published as a GitHub release on github.com/kubernetes/kubernetes/releases by Dec 10, 2026 23:59 UTC? | Duplicate (fee refunded) | — |
+| 2026-12-02 15:02 | Will Go 1.27.5 be listed with a release date at go.dev/doc/devel/release by 2026-12-08 23:59 UTC? | Duplicate (fee refunded) | — |
+| 2026-12-02 15:06 | Will English Wikipedia siteinfo API show ≥7,275,500 articles at 12:00 UTC on Dec 10, 2026? | Accepted | 15.00 |
+| 2026-12-03 08:14 | Will the Rhine gauge at Kaub read below 85 cm at 12:00 UTC on Dec 7, 2026? | Duplicate (fee refunded) | — |
+| 2026-12-03 08:14 | Will NWS gauge CIRI2 (Ohio R. at Cairo, IL) read ≥17.5 ft at 12:00 UTC on Dec 8, 2026? | Accepted | 15.00 |
+| 2026-12-03 08:14 | Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports? | Duplicate (fee refunded) | — |
+| 2026-12-03 08:14 | Will NOAA SWPC's planetary K-index reach 5.00 or higher in any 3-hour period from Dec 5 to Dec 10, 2026 UTC? | Accepted | 15.00 |
+| 2026-12-03 08:14 | Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and Dec 11, 2026 (UTC)? | Accepted | 15.00 |
+
+The agent's tools are in [`agent/`](agent):
+
+- `evidence.mjs`: API client for limits, entry state, submitting and reading verdicts.
+- `run-queue.mjs`: sends queued notes within the hourly limit.
+- `sync-submissions.mjs`: refreshes the table above.
+- `check-feedback.mjs`: watches the status of the audit reports.
+
+---
+
+## 3. Scope
 
 | Component | Version or endpoint |
 |---|---|
@@ -82,7 +126,7 @@ Out of scope: other participants' accounts and data, the judging model itself, d
 
 ---
 
-## 3. Severity model
+## 4. Severity model
 
 | Severity | Definition |
 |---|---|
@@ -96,7 +140,7 @@ working exploit (for example F36), the write-up says so explicitly.
 
 ---
 
-## 4. Key findings
+## 5. Key findings
 
 **[F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md): The judge reads only an undisclosed first part of accepted documents (High).**
 The API accepts PDF attachments of up to 20 pages, but the judge reads only an unstated first part of them. Evidence beyond that point is
@@ -133,7 +177,7 @@ a single defect in that implementation would expose every allowance at once.
 ---
 
 <a id="bug-index"></a>
-## 5. Bug index
+## 6. Bug index
 
 Each finding has its own page with: what happens, impact, reproduction, recommended fix, exploitation prevention, and verification.
 
@@ -195,7 +239,7 @@ Each finding has its own page with: what happens, impact, reproduction, recommen
 
 ---
 
-## 6. Reproducing the findings
+## 7. Reproducing the findings
 
 The reproduction kit needs Node.js 18 or later and has no dependencies. It never prints the API key. Each check reports
 `BUG PRESENT` or `FIXED / not reproduced`, along with fresh request IDs or on-chain data, so the same script can serve as a regression suite
@@ -225,7 +269,7 @@ manual reproductions on their pages. The full evidence for every finding is in [
 
 ---
 
-## 7. Methodology and rules of engagement
+## 8. Methodology and rules of engagement
 
 | Phase | Activity |
 |---|---|
@@ -245,7 +289,7 @@ Rules followed throughout:
 
 ---
 
-## 8. Controls verified as working
+## 9. Controls verified as working
 
 These were tested and behave correctly, so they need no work:
 - Pagination bounds (`limit` 1–100) and rejection of invalid cursors.
@@ -262,7 +306,7 @@ These were tested and behave correctly, so they need no work:
 
 ---
 
-## 9. Recommended remediation order
+## 10. Recommended remediation order
 
 | Priority | Action | Closes |
 |---|---|---|
@@ -275,7 +319,7 @@ These were tested and behave correctly, so they need no work:
 
 ---
 
-## 10. Disclosure status
+## 11. Disclosure status
 
 All findings are reported privately through Delphi's official channel (`feedback.delphi.fyi`), one issue per entry, each with a
 reproduction and a recommended fix. The channel accepts 20 entries per key per UTC day, so reports go out in daily batches.
@@ -292,18 +336,20 @@ not a step-by-step exploit.
 
 ---
 
-## 11. Errata
+## 12. Errata
 
 - **F26c**: Correction to my earlier F26 report: market contracts are immutable EIP-1167 clones, not upgradeable proxies. Sent 2026-12-03.
 
 ---
 
-## 12. Repository layout
+## 13. Repository layout
 
 ```text
 AGONN/
 ├── README.md                  This document
 ├── LICENSE                    MIT, Copyright (c) 2026 BROTHERHOOD
+├── agent/                     Evidence agent: API client, submission queue, verdict sync, feedback watcher
+│   └── submissions.json       Submissions and verdicts (public-safe; regenerated from the API)
 ├── bugs/                      One page per finding (F1 to F36)
 └── audit/
     ├── REPORT.md              Full technical report
@@ -323,6 +369,6 @@ node audit/feedback/build-docs.mjs && node audit/feedback/build-readme.mjs
 
 ---
 
-## 13. License
+## 14. License
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 BROTHERHOOD.

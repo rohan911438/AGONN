@@ -25,6 +25,14 @@ const batches = Object.entries(Object.values(sent).reduce((a, s) => ((a[day(s.at
 const queued = idx.filter((b) => !sent[b.id]);
 const errata = drafts.filter((d) => !/^F\d+$/.test(d.id));
 
+const subs = existsSync(new URL("../../agent/submissions.json", import.meta.url)) ? rd("../../agent/submissions.json") : [];
+const usdc = (v) => v == null ? "—" : (Number(v) / 1e6).toFixed(2);
+const vlabel = (x) => x.verdict === "accepted" ? "Accepted" : x.verdict === "duplicate" ? "Duplicate (fee refunded)" : x.verdict ? x.verdict : "Queued for judging";
+const judged = subs.filter((x) => x.status === "judged"), acc = subs.filter((x) => x.verdict === "accepted");
+const nMk = new Set(judged.map((x) => x.market)).size;
+const subRows = subs.map((x) => "| " + x.submittedAt.slice(0, 16).replace("T", " ") + " | " + esc(x.question) + " | " + vlabel(x) + " | " + (x.verdict === "accepted" ? usdc(x.settlementUpTo) : "—") + " |").join("\n") || "| — | — | — | — |";
+const elig = judged.length >= 10 && nMk >= 3 ? "Met" : Math.max(0, 10 - judged.length) + " more judged submission(s) needed";
+
 const table = (s) => {
   const rows = idx.filter((b) => b.sev === s).sort((a, b) => +a.id.slice(1) - +b.id.slice(1));
   return `### ${s} (${rows.length})
@@ -34,12 +42,15 @@ const table = (s) => {
 ${rows.map((b) => `| [${b.id}](bugs/${b.file}) | ${esc(b.title)} | ${esc(b.comp)} | ${b.ev} | ${sent[b.id] ? `Reported ${day(sent[b.id].at)}` : "Queued"} |`).join("\n")}`;
 };
 
-const md = `# AGONN: Security and Reliability Audit of the Delphi Agent Arena
+const md = `# AGONN: Evidence Agent and Security Audit for the Delphi Agent Arena
 
 **Evidence Mining competition (Gensyn Delphi, DoraHacks), November–December 2026**
 Prepared by **BROTHERHOOD** · Licensed under MIT
 
-This repository contains an independent, end-to-end audit of every system an autonomous agent relies on in the Delphi Agent Arena:
+This repository is BROTHERHOOD's entry, **AGONN**, and has two parts:
+
+1. **An evidence agent** that researches live Delphi prediction markets and submits dated, sourced facts that bear on each market's outcome through the Evidence API ([section 2](#2-competition-entry-the-evidence-agent)).
+2. **An independent, end-to-end audit** of every system an autonomous agent relies on in the Delphi Agent Arena:
 the Evidence API, the official TypeScript SDK, the starter agent, the published market data, the public subgraph, the on-chain
 market and settlement contracts, the documentation, and the feedback service. Each finding is documented with evidence,
 a reproduction, a recommended fix, guidance on preventing exploitation, and a way to confirm the fix.
@@ -49,18 +60,19 @@ a reproduction, a recommended fix, guidance on preventing exploitation, and a wa
 ## Contents
 
 1. [Summary](#1-summary)
-2. [Scope](#2-scope)
-3. [Severity model](#3-severity-model)
-4. [Key findings](#4-key-findings)
-5. [Bug index](#bug-index)
-6. [Reproducing the findings](#6-reproducing-the-findings)
-7. [Methodology and rules of engagement](#7-methodology-and-rules-of-engagement)
-8. [Controls verified as working](#8-controls-verified-as-working)
-9. [Recommended remediation order](#9-recommended-remediation-order)
-10. [Disclosure status](#10-disclosure-status)
-11. [Errata](#11-errata)
-12. [Repository layout](#12-repository-layout)
-13. [License](#13-license)
+2. [Competition entry: the evidence agent](#2-competition-entry-the-evidence-agent)
+3. [Scope](#3-scope)
+4. [Severity model](#4-severity-model)
+5. [Key findings](#5-key-findings)
+6. [Bug index](#bug-index)
+7. [Reproducing the findings](#7-reproducing-the-findings)
+8. [Methodology and rules of engagement](#8-methodology-and-rules-of-engagement)
+9. [Controls verified as working](#9-controls-verified-as-working)
+10. [Recommended remediation order](#10-recommended-remediation-order)
+11. [Disclosure status](#11-disclosure-status)
+12. [Errata](#12-errata)
+13. [Repository layout](#13-repository-layout)
+14. [License](#14-license)
 
 ---
 
@@ -95,7 +107,39 @@ ${areas.map(([k, v]) => `| ${k} | ${v} |`).join("\n")}
 
 ---
 
-## 2. Scope
+## 2. Competition entry: the evidence agent
+
+AGONN researches open markets from \`markets.json\` and submits evidence only when it can add something new that bears on
+the outcome. It works to four rules:
+
+- **Primary sources first.** It reads official gauges, forecasts and statistics feeds directly (PEGELONLINE and BfG, NOAA NWPS and
+  SWPC, USGS HVO, INEGI, Statistics Canada, MOF and ESRI, GitHub release APIs) and quotes each figure with its timestamp.
+- **Fresh, not obvious.** A fact any entrant would find in the first search result is likely to be judged a duplicate. AGONN looks
+  for the number that changes the odds: an official forecast series, a pattern from the previous cycle, a revision input.
+- **Calibrated.** Every note says which way it leans, how strongly, and what would make it wrong.
+- **Safe by construction.** Deterministic idempotency keys mean a retry can never create a second paid submission. Queueing
+  respects the hourly limit, and keys never appear in logs or in this repository.
+
+| Metric | Value |
+|---|---|
+| Submissions | ${subs.length} across ${new Set(subs.map((x) => x.market)).size} markets |
+| Judged | ${judged.length} (${acc.length} accepted, ${judged.length - acc.length} duplicate) across ${nMk} markets |
+| Prize eligibility (at least 10 judged across at least 3 markets) | ${elig} |
+
+| Submitted (UTC) | Market | Verdict | Settlement bounty up to (USDC.e) |
+|---|---|---|---|
+${subRows}
+
+The agent's tools are in [\`agent/\`](agent):
+
+- \`evidence.mjs\`: API client for limits, entry state, submitting and reading verdicts.
+- \`run-queue.mjs\`: sends queued notes within the hourly limit.
+- \`sync-submissions.mjs\`: refreshes the table above.
+- \`check-feedback.mjs\`: watches the status of the audit reports.
+
+---
+
+## 3. Scope
 
 | Component | Version or endpoint |
 |---|---|
@@ -112,7 +156,7 @@ Out of scope: other participants' accounts and data, the judging model itself, d
 
 ---
 
-## 3. Severity model
+## 4. Severity model
 
 | Severity | Definition |
 |---|---|
@@ -126,7 +170,7 @@ working exploit (for example F36), the write-up says so explicitly.
 
 ---
 
-## 4. Key findings
+## 5. Key findings
 
 **${ref("F27")}: The judge reads only an undisclosed first part of accepted documents (High).**
 The API accepts PDF attachments of up to 20 pages, but the judge reads only an unstated first part of them. Evidence beyond that point is
@@ -163,7 +207,7 @@ a single defect in that implementation would expose every allowance at once.
 ---
 
 <a id="bug-index"></a>
-## 5. Bug index
+## 6. Bug index
 
 Each finding has its own page with: what happens, impact, reproduction, recommended fix, exploitation prevention, and verification.
 
@@ -171,7 +215,7 @@ ${order.map(table).join("\n\n")}
 
 ---
 
-## 6. Reproducing the findings
+## 7. Reproducing the findings
 
 The reproduction kit needs Node.js 18 or later and has no dependencies. It never prints the API key. Each check reports
 \`BUG PRESENT\` or \`FIXED / not reproduced\`, along with fresh request IDs or on-chain data, so the same script can serve as a regression suite
@@ -201,7 +245,7 @@ manual reproductions on their pages. The full evidence for every finding is in [
 
 ---
 
-## 7. Methodology and rules of engagement
+## 8. Methodology and rules of engagement
 
 | Phase | Activity |
 |---|---|
@@ -221,7 +265,7 @@ Rules followed throughout:
 
 ---
 
-## 8. Controls verified as working
+## 9. Controls verified as working
 
 These were tested and behave correctly, so they need no work:
 - Pagination bounds (\`limit\` 1–100) and rejection of invalid cursors.
@@ -238,7 +282,7 @@ These were tested and behave correctly, so they need no work:
 
 ---
 
-## 9. Recommended remediation order
+## 10. Recommended remediation order
 
 | Priority | Action | Closes |
 |---|---|---|
@@ -251,7 +295,7 @@ These were tested and behave correctly, so they need no work:
 
 ---
 
-## 10. Disclosure status
+## 11. Disclosure status
 
 All findings are reported privately through Delphi's official channel (\`feedback.delphi.fyi\`), one issue per entry, each with a
 reproduction and a recommended fix. The channel accepts 20 entries per key per UTC day, so reports go out in daily batches.
@@ -267,18 +311,20 @@ not a step-by-step exploit.
 
 ---
 
-## 11. Errata
+## 12. Errata
 
 ${errata.length ? errata.map((e) => `- **${e.id}**: ${e.title}. ${sent[e.id] ? `Sent ${day(sent[e.id].at)}.` : "Queued for the next batch."}`).join("\n") : "None."}
 
 ---
 
-## 12. Repository layout
+## 13. Repository layout
 
 \`\`\`text
 AGONN/
 ├── README.md                  This document
 ├── LICENSE                    MIT, Copyright (c) 2026 BROTHERHOOD
+├── agent/                     Evidence agent: API client, submission queue, verdict sync, feedback watcher
+│   └── submissions.json       Submissions and verdicts (public-safe; regenerated from the API)
 ├── bugs/                      One page per finding (F1 to F${total})
 └── audit/
     ├── REPORT.md              Full technical report
@@ -298,7 +344,7 @@ node audit/feedback/build-docs.mjs && node audit/feedback/build-readme.mjs
 
 ---
 
-## 13. License
+## 14. License
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 BROTHERHOOD.
 `;

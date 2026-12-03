@@ -5,3 +5,5 @@ evidence-log.jsonl
 .claude/
 agent/notes/
 agent/STATUS.md
+agent/feedback-snapshot.json
+agent/queue.json
