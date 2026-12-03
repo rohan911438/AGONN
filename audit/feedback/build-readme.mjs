@@ -55,6 +55,8 @@ the Evidence API, the official TypeScript SDK, the starter agent, the published 
 market and settlement contracts, the documentation, and the feedback service. Each finding is documented with evidence,
 a reproduction, a recommended fix, guidance on preventing exploitation, and a way to confirm the fix.
 
+> **Start here:** [Delphi Agent Arena: Five Things to Fix First](audit/FEEDBACK-REPORT.md), the consolidated feedback report: five problems, the evidence for each, and the fix order.
+
 ---
 
 ## Contents

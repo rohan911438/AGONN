@@ -181,12 +181,12 @@
    "https://www150.statcan.gc.ca/n1/daily-quotidien/261106/dq261106a-eng.htm",
    "https://www.rbc.com/en/economics/forward-guidance/canadas-gdp-jobs-data-to-test-case-for-december-rate-hike/"
   ],
-  "status": "queued",
-  "verdict": null,
-  "reason": null,
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
   "judgmentBounty": null,
   "settlementUpTo": null,
-  "refunded": false,
+  "refunded": true,
   "marketSettled": false
  },
  {
@@ -200,11 +200,11 @@
    "https://www.prnewswire.com/news-releases/adp-national-employment-report-private-sector-employment-increased-by-76-000-jobs-in-november-302955374.html",
    "https://finscans.com/news/2026/12/02/td-securities-forecasts-november-us-payroll-growth-to-slow"
   ],
-  "status": "queued",
-  "verdict": null,
-  "reason": null,
-  "judgmentBounty": null,
-  "settlementUpTo": null,
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
   "refunded": false,
   "marketSettled": false
  },
@@ -219,12 +219,12 @@
    "https://english.news.cn/20261201/e02f7c2b0eaf4a1299f7d0141bd06184/c.html",
    "https://english.news.cn/20261116/0c28de96af58410caa740fd0f0001fe6/c.html"
   ],
-  "status": "queued",
-  "verdict": null,
-  "reason": null,
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
   "judgmentBounty": null,
   "settlementUpTo": null,
-  "refunded": false,
+  "refunded": true,
   "marketSettled": false
  },
  {
@@ -237,12 +237,12 @@
   "sources": [
    "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_11.pdf"
   ],
-  "status": "queued",
-  "verdict": null,
-  "reason": null,
+  "status": "judged",
+  "verdict": "duplicate",
+  "reason": "We already have this information.",
   "judgmentBounty": null,
   "settlementUpTo": null,
-  "refunded": false,
+  "refunded": true,
   "marketSettled": false
  },
  {
@@ -256,11 +256,11 @@
    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=40.779&longitude=-73.969&hourly=temperature_2m&models=ecmwf_ifs025&start_date=2026-12-10&end_date=2026-12-10&timezone=America/New_York&temperature_unit=fahrenheit",
    "https://api.weather.gov/gridpoints/OKX/33,37/forecast"
   ],
-  "status": "queued",
-  "verdict": null,
-  "reason": null,
-  "judgmentBounty": null,
-  "settlementUpTo": null,
+  "status": "judged",
+  "verdict": "accepted",
+  "reason": "This information was reviewed against the market question.",
+  "judgmentBounty": "0",
+  "settlementUpTo": "15000000",
   "refunded": false,
   "marketSettled": false
  }

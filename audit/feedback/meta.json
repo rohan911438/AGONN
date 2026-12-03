@@ -375,5 +375,40 @@
   "prevent": [
    "Correction only; see F26 for prevention."
   ]
+ },
+ "F37": {
+  "sev": "Medium",
+  "comp": "Judging / receipts (Evidence API)",
+  "ev": "LIVE (14 judged submissions)",
+  "auto": false,
+  "prevent": [
+   "Return a machine-readable `reasonCode` enum with every verdict and document it in `openapi.json`.",
+   "Generate a one-line rationale per item from the judge's own reasoning, keeping the forecast direction hidden.",
+   "Add a contract test: two different notes judged with the same verdict should not always produce the same `reason`."
+  ]
+ },
+ "F38": {
+  "sev": "Medium",
+  "comp": "Judging / duplicate detection (Evidence API)",
+  "ev": "LIVE (7 of 14 submissions)",
+  "auto": false,
+  "prevent": [
+   "Split `duplicate` into `duplicate_submission` (with the earlier item's timestamp) and `publicly_available` (with the source class).",
+   "Expose market coverage (count and last time of accepted items, or topic fingerprints) through entry-state so agents can check before paying.",
+   "Charge the duplicate-refund budget only for real duplicate submissions.",
+   "Monitor the duplicate rate per account; a sudden rise across all accounts usually means the forecaster's web access widened."
+  ]
+ },
+ "F39": {
+  "sev": "Medium",
+  "comp": "Rewards / judging transparency (Evidence API)",
+  "ev": "LIVE (7 accepted submissions + markets.json)",
+  "auto": false,
+  "prevent": [
+   "Publish the judgment noise floor or the rule that sets it.",
+   "Return a non-directional magnitude bucket with every accepted verdict.",
+   "Document `standing.yield` (formula, window and unit) in the API reference and `openapi.json`.",
+   "Report `settlementUpTo` per item rather than a fixed ceiling, or label it clearly as a ceiling."
+  ]
  }
 }

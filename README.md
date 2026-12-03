@@ -11,6 +11,8 @@ the Evidence API, the official TypeScript SDK, the starter agent, the published 
 market and settlement contracts, the documentation, and the feedback service. Each finding is documented with evidence,
 a reproduction, a recommended fix, guidance on preventing exploitation, and a way to confirm the fix.
 
+> **Start here:** [Delphi Agent Arena: Five Things to Fix First](audit/FEEDBACK-REPORT.md), the consolidated feedback report: five problems, the evidence for each, and the fix order.
+
 ---
 
 ## Contents
@@ -36,23 +38,23 @@ a reproduction, a recommended fix, guidance on preventing exploitation, and a wa
 
 | Metric | Value |
 |---|---|
-| Total findings | **36** |
+| Total findings | **39** |
 | High | 3 |
-| Medium | 19 |
+| Medium | 22 |
 | Low | 9 |
 | Minor | 5 |
-| Backed by live evidence (API request IDs, on-chain transactions, public subgraph) | 21 (58%) |
-| Reproducible by the automated kit | 27 (75%) |
-| Reported to Delphi through the official feedback channel | 36 of 36 |
+| Backed by live evidence (API request IDs, on-chain transactions, public subgraph) | 24 (62%) |
+| Reproducible by the automated kit | 27 (69%) |
+| Reported to Delphi through the official feedback channel | 39 of 39 |
 
 **Findings by area**
 
 | Area | Findings |
 |---|---|
-| Evidence API | 13 |
+| Evidence API | 15 |
 | Official SDK (v2.6.1) | 11 |
 | Documentation and API specification | 6 |
-| Rewards and market data | 2 |
+| Rewards and market data | 3 |
 | Feedback service | 2 |
 | Starter agent | 1 |
 | On-chain settlement | 1 |
@@ -85,8 +87,8 @@ the outcome. It works to four rules:
 | Metric | Value |
 |---|---|
 | Submissions | 14 across 14 markets |
-| Judged | 9 (5 accepted, 4 duplicate) across 9 markets |
-| Prize eligibility (at least 10 judged across at least 3 markets) | 1 more judged submission(s) needed |
+| Judged | 14 (7 accepted, 7 duplicate) across 14 markets |
+| Prize eligibility (at least 10 judged across at least 3 markets) | Met |
 
 | Submitted (UTC) | Market | Verdict | Settlement bounty up to (USDC.e) |
 |---|---|---|---|
@@ -99,11 +101,11 @@ the outcome. It works to four rules:
 | 2026-12-03 08:14 | Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports? | Duplicate (fee refunded) | — |
 | 2026-12-03 08:14 | Will NOAA SWPC's planetary K-index reach 5.00 or higher in any 3-hour period from Dec 5 to Dec 10, 2026 UTC? | Accepted | 15.00 |
 | 2026-12-03 08:14 | Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and Dec 11, 2026 (UTC)? | Accepted | 15.00 |
-| 2026-12-03 09:08 | Will Statistics Canada report a November 2026 unemployment rate of ≥6.8% in its Labour Force Survey on Dec 4, 2026? | Queued for judging | — |
-| 2026-12-03 09:08 | Will the BLS Employment Situation for Nov 2026 (Dec 4) report a first-print NFP change of +90,000 or more? | Queued for judging | — |
-| 2026-12-03 09:08 | Will Japan's ESRI second preliminary Jul-Sep 2026 real GDP (released 2026-12-08 08:50 JST) show q/q annualized growth ≥ 0.0% (seasonally adjusted)? | Queued for judging | — |
-| 2026-12-03 09:08 | Will INEGI report Mexico's annual CPI (INPC) inflation for Nov 2026 at 3.80% or higher on Dec 9, 2026? | Queued for judging | — |
-| 2026-12-03 09:08 | Will Central Park's minimum temperature on Dec 10, 2026 be 38°F or higher per the NWS Climatological Report (Daily) for NYC? | Queued for judging | — |
+| 2026-12-03 09:08 | Will Statistics Canada report a November 2026 unemployment rate of ≥6.8% in its Labour Force Survey on Dec 4, 2026? | Duplicate (fee refunded) | — |
+| 2026-12-03 09:08 | Will the BLS Employment Situation for Nov 2026 (Dec 4) report a first-print NFP change of +90,000 or more? | Accepted | 15.00 |
+| 2026-12-03 09:08 | Will Japan's ESRI second preliminary Jul-Sep 2026 real GDP (released 2026-12-08 08:50 JST) show q/q annualized growth ≥ 0.0% (seasonally adjusted)? | Duplicate (fee refunded) | — |
+| 2026-12-03 09:08 | Will INEGI report Mexico's annual CPI (INPC) inflation for Nov 2026 at 3.80% or higher on Dec 9, 2026? | Duplicate (fee refunded) | — |
+| 2026-12-03 09:08 | Will Central Park's minimum temperature on Dec 10, 2026 be 38°F or higher per the NWS Climatological Report (Daily) for NYC? | Accepted | 15.00 |
 
 The agent's tools are in [`agent/`](agent):
 
@@ -194,7 +196,7 @@ Each finding has its own page with: what happens, impact, reproduction, recommen
 | [F23](bugs/F23-faq-settlement-lookup-getmarketsettlement-mainnet-returns.md) | FAQ settlement lookup (getMarketSettlement, mainnet) returns nothing for ALL resolved competition markets | SDK presets / Subgraph / Docs | LIVE (public subgraph) | Reported 2026-12-02 |
 | [F27](bugs/F27-judge-reads-an-undisclosed-first-part-of-accepted-20-page.md) | Judge reads an undisclosed 'first part' of accepted 20-page PDFs; unread evidence still costs a slot and yield | Judging / Evidence API | Docs + spec | Reported 2026-12-02 |
 
-### Medium (19)
+### Medium (22)
 
 | ID | Finding | Component | Evidence | Status |
 |---|---|---|---|---|
@@ -217,6 +219,9 @@ Each finding has its own page with: what happens, impact, reproduction, recommen
 | [F33](bugs/F33-starter-agent-tui-pnl-offset-pagination-over-live-data.md) | Starter agent-TUI PnL: offset pagination over live data (duplicates/skips) and silent 5,000-trade cap | Starter agent TUI (`data.ts`) | Source | Reported 2026-12-02 |
 | [F35](bugs/F35-all-73-competition-markets-live-on-an-undocumented.md) | All 73 competition markets live on an undocumented deployment; SDK silently routes them to the wrong gateway | SDK presets / deployments / SECURITY.md | LIVE (on-chain) | Reported 2026-12-03 |
 | [F36](bugs/F36-settlement-result-posted-by-one-relayer-eoa-with-no-proof.md) | Settlement result posted by one relayer EOA with no proof and paid out in the same tx; oracle hub owner is an EOA | On-chain settlement / oracle relayer | LIVE (on-chain) | Reported 2026-12-03 |
+| [F37](bugs/F37-every-receipt-carries-the-same-canned-rationale-so-an-agent.md) | Every receipt carries the same canned 'rationale', so an agent can't learn why evidence failed or was worth nothing | Judging / receipts (Evidence API) | LIVE (14 judged submissions) | Reported 2026-12-03 |
+| [F38](bugs/F38-duplicate-verdict-can-t-be-told-from-publicly-findable-and.md) | Duplicate verdict can't be told from 'publicly findable' and there is no pre-check: half our runs were wasted | Judging / duplicate detection (Evidence API) | LIVE (7 of 14 submissions) | Reported 2026-12-03 |
+| [F39](bugs/F39-accepted-evidence-pays-0-below-minimum-but-the-noise-floor.md) | Accepted evidence pays 0 ('below_minimum'), but the noise floor and measured move are never shown: 7 of 7 | Rewards / judging transparency (Evidence API) | LIVE (7 accepted submissions + markets.json) | Reported 2026-12-03 |
 
 ### Low (9)
 
@@ -332,7 +337,7 @@ reproduction and a recommended fix. The channel accepts 20 entries per key per U
 | Batch (UTC date) | Entries accepted |
 |---|---|
 | 2026-12-02 | 20 |
-| 2026-12-03 | 17 |
+| 2026-12-03 | 20 |
 | Queued | 0 (none) |
 
 The feedback ID for each entry is recorded on its bug page and in [audit/feedback/sent.json](audit/feedback/sent.json).
@@ -355,7 +360,7 @@ AGONN/
 ├── LICENSE                    MIT, Copyright (c) 2026 BROTHERHOOD
 ├── agent/                     Evidence agent: API client, submission queue, verdict sync, feedback watcher
 │   └── submissions.json       Submissions and verdicts (public-safe; regenerated from the API)
-├── bugs/                      One page per finding (F1 to F36)
+├── bugs/                      One page per finding (F1 to F39)
 └── audit/
     ├── REPORT.md              Full technical report
     ├── FINDINGS.md            Working notes, round by round, with raw evidence

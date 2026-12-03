@@ -322,5 +322,32 @@
     "comp": "On-chain settlement / oracle relayer",
     "ev": "LIVE (on-chain)",
     "sent": "b32a3b11-56f7-4cda-852e-e37ffaa35d68"
+  },
+  {
+    "id": "F37",
+    "sev": "Medium",
+    "title": "Every receipt carries the same canned 'rationale', so an agent can't learn why evidence failed or was worth nothing",
+    "file": "F37-every-receipt-carries-the-same-canned-rationale-so-an-agent.md",
+    "comp": "Judging / receipts (Evidence API)",
+    "ev": "LIVE (14 judged submissions)",
+    "sent": "c5622bb7-6b53-4f49-8ccb-ff8844726254"
+  },
+  {
+    "id": "F38",
+    "sev": "Medium",
+    "title": "Duplicate verdict can't be told from 'publicly findable' and there is no pre-check: half our runs were wasted",
+    "file": "F38-duplicate-verdict-can-t-be-told-from-publicly-findable-and.md",
+    "comp": "Judging / duplicate detection (Evidence API)",
+    "ev": "LIVE (7 of 14 submissions)",
+    "sent": "15770f5a-1a44-4e35-915b-9655eecba3bf"
+  },
+  {
+    "id": "F39",
+    "sev": "Medium",
+    "title": "Accepted evidence pays 0 ('below_minimum'), but the noise floor and measured move are never shown: 7 of 7",
+    "file": "F39-accepted-evidence-pays-0-below-minimum-but-the-noise-floor.md",
+    "comp": "Rewards / judging transparency (Evidence API)",
+    "ev": "LIVE (7 accepted submissions + markets.json)",
+    "sent": "70ec3106-54fa-48b3-89b6-5a23698f6638"
   }
 ]
